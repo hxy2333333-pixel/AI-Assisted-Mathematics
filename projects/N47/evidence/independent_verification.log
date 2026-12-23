@@ -1,0 +1,35 @@
+
+=== n47_independent_macro.js ===
+[
+  {
+    m: 2,
+    u: '1/2',
+    L: 4,
+    d: 2,
+    macros: 4,
+    words: 4,
+    states: 8,
+    samples: 82,
+    h: [ '25', '16' ]
+  },
+  {
+    m: 2,
+    u: '3/2',
+    L: 8,
+    d: 3,
+    macros: 29,
+    words: 64,
+    states: 128,
+    samples: 123,
+    h: [ '81', '64' ]
+  }
+]
+exit=0
+
+=== n47_independent_paths.js ===
+[
+  { m: 2, k: 2, tmax: 8, words: 510, checks: 8160 },
+  { m: 3, k: 3, tmax: 5, words: 363, checks: 13068 },
+  { m: 4, k: 4, tmax: 4, words: 340, checks: 21760 }
+]
+exit=0

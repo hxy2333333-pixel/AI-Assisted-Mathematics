@@ -1,0 +1,168 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.94in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\M}{\mathcal M}
+\newcommand{\w}{\mathrm w}
+\newcommand{\R}{\mathbb R}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\gap}{\mathcal G}
+\newcommand{\vol}{\operatorname{vol}}
+\DeclareMathOperator{\rank}{rank}
+\title{A sharp spectral bound for pointwise stabilization of switched linear systems}
+\author{Xinyu Hu}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+For a finite family of real matrices, the stabilizability radius measures the exponential rate achievable when the switching sequence may depend on the initial vector. The lower spectral radius measures the rate attainable by a single open-loop sequence. We determine the sharp comparison between these rates in terms of both the number of generators and the joint upper spectral radius, allowing arbitrary finite ambient dimension. If \(r,q,H\) denote the three radii and \(q>0\), the logarithmic gain \(x=\log(q/r)\) and spread \(y=\log(H/q)>0\) satisfy \(x+x^2/y\le\log m\). Every strict interior pair occurs at exactly its prescribed spread. The cardinality bound \(r\ge q/m\) is consequently sharp as an infimum but unattainable for \(m>1\). The proof allocates a common future time interval among the left singular directions of a product. Sharp examples encode triangular maps on projective boxes using a synchronizing family of \(m\) elementary matrices.
+\end{abstract}
+
+\section{The comparison problem}
+Consider a family \(\M=\{A_1,\ldots,A_m\}\) of real \(n\)-by-\(n\) matrices and the recursion \(v_{t+1}=A_{\sigma(t)}v_t\). Write \(\M^t\) for its products of length \(t\), \(\norm\cdot\) for the Euclidean norm and its induced operator norm, and \(P_{\sigma,t}=A_{\sigma(t-1)}\cdots A_{\sigma(0)}\). Define
+\begin{align*}
+ q&=\lim_{t\to\infty}\min_{P\in\M^t}\norm P^{1/t},
+ & H&=\lim_{t\to\infty}\max_{P\in\M^t}\norm P^{1/t},\\
+ r&=\sup_{\norm v=1}\inf\bigl\{\lambda\ge0:\exists\ \text{a sequence }\sigma,\ \exists\,C>0\quad
+  \forall t\ge0,\ \norm{P_{\sigma,t}v}\le C\lambda^t\bigr\}.
+\end{align*}
+Both word-norm limits exist by submultiplicativity. Repetition of a fixed word shows \(r\le q\le H\). The distinction between the first two radii concerns the order of the choice of the word and the initial vector, not the use of linear rather than nonlinear feedback.
+
+Jungers and Mason developed the pointwise radius in \cite{JM}. Dettmann, Jungers and Mason gave lower bounds based on singular values and determinants \cite{DJM}. Dettmann and Zhang obtained \(q/m\le r\), including singular families, and proved \(r=q\) in the presence of a rank-one generator \cite[Theorem~2.6 and Proposition~3.1]{DZ}. Their question about a more precise lower bound suggests retaining the upper radius rather than using cardinality alone. For \(m\ge2\), define
+\[
+ \gap_m(y)=\frac{\sqrt{y^2+4y\log m}-y}{2}\quad(y>0),
+ \qquad \gap_m(0)=0 .
+\]
+\begin{theorem}\label{main}
+Let \(m\ge2\). If \(q>0\), put \(x=\log(q/r)\), \(y=\log(H/q)\). Then
+\[
+ x\le\gap_m(y).
+\]
+If a word has rank \(d\), then also \(x\le(d-1)y\). For each \(y>0\) and each \(0<x<\gap_m(y)\), exactly \(m\) matrices in a finite dimension realize \(r=1,\ q=e^x,\ H=e^{x+y}\). They can be chosen with minimum word rank \(\lceil x/y\rceil+1\).
+\end{theorem}
+\begin{corollary}\label{cor}
+For a fixed number \(m>1\) of generators, \(q/m<r\) whenever \(q>0\), and \(1/m\) is the infimum of \(r/q\) over all finite real dimensions. For fixed \(y>0\) and prescribed minimum word rank \(d\ge1\), the supremum of the gain is
+\[
+ \min\{(d-1)y,\gap_m(y)\}.
+\]
+\end{corollary}
+The dimension in the sharpness assertions may increase. The theorem gives upper bounds, not a sharpness assertion, for any fixed ambient dimension. When \(q=0\), \(r=0\); for one generator, all three radii agree.
+
+\section{A time allocation over singular directions}
+Scale all generators so that \(q=1\). Every word \(P\) then satisfies \(\norm P\ge1\), since the infimum of the positive integral powers of the minimum word norms, after taking length roots, is~1.
+Suppose \(r<\lambda<1\) and \(K>\max(H,1)\). There exist \(C,D\ge1\) such that for each vector \(v\) some infinite sequence has
+\[
+ \norm{P_{\sigma,s}v}\le C\lambda^s\norm v\quad(s\ge0),
+ \qquad \max_{P\in\M^s}\norm P\le D K^s .
+ \tag{1}
+\]
+For the first bound choose a rate strictly between \(r\) and \(\lambda\). Every unit vector therefore admits a nonempty word which reduces its norm below \(\lambda^s\) at the word length \(s\). The strict inequality persists on a neighborhood. Use a finite subcover, concatenate its words at their endpoints, and absorb the bounded intermediate prefixes into \(C\). The second bound follows from the definition of \(H\).
+
+Put \(X=-\log\lambda\), \(Y=\log K\). For a fixed word \(P\) write \(P v_i=a_i u_i\) in singular bases, \(a_i\ge0\); zero columns may be omitted. Given an allocation \(s_1+\cdots+s_n=S\) of nonnegative integers, construct \(n\) successive word segments of those lengths. Segment \(i\) uses (1) on the \emph{current} image of \(u_i\) under the preceding segments. The remaining segments satisfy the operator bound in (1). The concatenation \(Q\) therefore obeys
+\[
+ \norm{QP v_i}\le C D^{n-1}a_i\exp\bigl(YS-(X+Y)s_i\bigr)
+ \quad(1\le i\le n).
+ \tag{2}
+\]
+This estimate uses just one controlled segment for each column.
+
+Choose \(B>\log(\sqrt n\, C D^{n-1})\), and write \(z_+=\max(z,0)\). If
+\[
+ \sum_{a_i>0}\left\lceil\frac{(\log a_i+YS+B)_+}{X+Y}\right\rceil
+ \le S ,
+\]
+the indicated segment lengths could be augmented to total \(S\). By (2) every column of \(QP\) in the singular basis would have norm less than \(1/\sqrt n\), contradicting \(\norm{QP}\ge1\). Integer rounding and the Lipschitz bound for the positive part yield, for all \(S\ge0\),
+\[
+ \sum_{a_i>0}(\log a_i+YS)_+
+ \ge (X+Y)S-n(B+X+Y).
+ \tag{3}
+\]
+To use this estimate, let \(U\) be uniform on the unit sphere. The truncated cone from the origin to \(\{\norm{P U}\le h\}\) inside the unit ball occupies the same volume fraction as the spherical set. Its right singular coordinates satisfy \(|z_i|\le\min(1,h/a_i)\) on positive columns. Hence
+\[
+ \Pr\{\norm{P U}\le h\}
+ \le \frac{2^n}{\vol(B_1)}
+       \exp\left[-\sum_{a_i>0}(\log(a_i/h))_+\right] .
+ \tag{4}
+\]
+This argument includes singular products and the case \(n=2\).
+
+For a length \(t\) use \(h=C\lambda^t\), \(S=\lfloor\log(1/h)/Y\rfloor\) for large \(t\). Equations (3)--(4) bound the spherical measure for each word by a constant times \(\exp[-tX(X+Y)/Y]\). The \(m^t\) words cover the sphere by (1), giving
+\[
+ X+X^2/Y\le\log m .
+\]
+In particular \(q>0\) implies \(r>0\), since \(K\) may be fixed while \(\lambda\) tends to \(r\). Passing instead to \(\lambda\downarrow r,\ K\downarrow H\) gives \(x\le\gap_m(y)\) if \(H>1\), while \(H=1\) rules out \(r<1\). For a fixed word \(P\) of rank \(d\), apply (2) only to its \(d\) nonzero columns, with a common segment length \(s\). This gives
+\(1\le\sqrt d\,\norm P C D^{d-1}(\lambda K^{d-1})^s\) for every \(s\), and hence \(x\le(d-1)y\). This proves the bounds.
+
+\section{Realizing the prescribed rates}
+Fix \(x,y>0\) with \(S=x+x^2/y<\log m\). Write \(u=x/y=t+\delta\), \(t=\lfloor u\rfloor\), \(B=x+y\), \(h=e^B\), \(p=(u+1)^{-1}\). Thus \(x=(1-p)B\), \(S=uB\). We first specify finitely many modes with logarithmic diagonal gains \(g_{ij}\), where \(i\) denotes a coordinate and \(j\) a mode. The data are chosen to satisfy
+\[
+ \sum_i w_i g_{ij}=x\quad\hbox{for every }j,\qquad
+ \sum_j f_j g_{ij}=x\quad\hbox{for every }i,\qquad
+ \max_j\sum_{i<j}g_{ij}\le S ,
+ \tag{5}
+\]
+for probability vectors \(w,f\).
+
+If \(0<\delta<1\), put \(d=t+2\). In each column \(j<d\), its diagonal entry \(g_{jj}\) is zero and all other entries are \(B\). In the last column, the first \(t\) entries equal \(B\), the penultimate is \(\delta B\), and the last is zero. Let
+\[
+ (w_1,\dots,w_d)=p(1,\ldots,1,1,\delta),\qquad
+ (f_1,\dots,f_d)=p(1,\ldots,1,\delta,1),
+\]
+where the initial string of ones has length \(t\) in both expressions. The first identity of (5) has value \(B(1-p)\) on the ordinary columns and \(pB(t+\delta)\) on the last. For the second identity the deficit from \(B\) is \(pB\) in the ordinary rows and the last row; in the penultimate row it is \(B[f_{d-1}+(1-\delta)f_d]=pB\). The largest sum of the entries above the diagonal is \(uB\). For \(\delta=0\) put \(d=t+1\), \(w_i=f_i=1/d\), with zeros on the diagonal and \(B\) elsewhere. These data also satisfy (5). In both cases \(d=\lceil u\rceil+1\).
+
+\subsection{Projective boxes}
+Fix an integer \(L\ge2\). In mode \(j\), put \(a_{ij}=\exp(Lg_{ij})\). For each \(i<j\) let \(J_{ij}\) be the least odd positive integer at least \(a_{ij}\), and partition \([-1,1]\) into \(J_{ij}\) equal intervals. For each tuple \((c_i)_{i<j}\) of their centers form a \(d\)-by-\(d\) upper triangular matrix \(R\), with diagonal \(a_{ij}\) and off-diagonal entries \(-a_{ij}c_i\) in positions \((i,j)\), \(i<j\), all others zero. Zero is an available center in each coordinate.
+
+When \(v_j\) is the last nonzero coordinate, this mode leaves \(v_j\) fixed and acts on \(z_i=v_i/v_j\) by \(z_i\mapsto a_{ij}(z_i-c_i)\). As \(a_{ij}/J_{ij}\le1\), choosing the cells containing \(z_i\) keeps the unit box invariant. The number of matrices needed, summed over modes, is at most \(d\,3^{d-1}e^{LS}\) by (5) and \(J_{ij}\le3a_{ij}\). Choose \(L\) so large that this count is at most \((m-1)^2m^{L-2}\). Assign distinct length-\(L\) words with nonzero first and last letters over \(\{0,\ldots,m-1\}\) to the required matrices.
+
+\subsection{An elementary alphabet}
+Take a copy of \(\R^d\) for the empty state and for each proper nonempty prefix of length at most \(L-1\) starting with a nonzero letter. Each elementary matrix directs each input block to its unique successor and adds contributions that reach the same block. In the empty state zero leaves the state empty; a nonzero letter starts a prefix. In a prefix shorter than \(L-1\) the next letter is appended. At length \(L-1\) the next letter always returns to the empty state. Each transition acts by \(hI_d\), except the final letter of an assigned word, whose transition acts by \(h^{-(L-1)}R\). From the empty state an assigned word therefore acts by \(R\), and an unassigned complete word by \(h^L I_d\).
+
+A run \(0^L\) sends every state to the empty state and acts by \(h^L I_d\) on each individual input block, since no assigned word ends in zero. It has rank \(d\). No word can have smaller rank: its restriction to a single input block follows one deterministic path and is invertible onto its destination block. The elementary matrices are distinct as seen from the empty state.
+
+\subsection{The three radii}
+Apply \(0^L\) first. If its output is nonzero let \(v_j\) be the last nonzero coordinate in the empty state. For \(j>1\) apply a cycle of zero-center matrices in modes \(1,\ldots,j-1\), repeating it as needed. Each cycle multiplies all \(v_i/v_j,\ i<j\), by \(e^{-LB}\): these modes are ordinary columns with equal off-diagonal gains. After a finite prefix the ratios are in the unit box. Now use only the chosen cells of mode \(j\). The macro endpoints stay bounded, and intervening prefixes have uniformly bounded length and norm. When \(j=1\) the single mode-1 matrix already fixes the vector. Every input has a bounded trajectory, whence \(r\le1\). Starting with \(e_1\) in the empty state gives the converse. Completed words have first diagonal entry at least one; idle zeros and incomplete suffixes only increase the first coordinate. Thus \(r=1\).
+
+For any word started in the empty state, let \(D_i\) be the positive diagonal entries of its restriction to this input block. Every assigned \(L\)-letter word contributes \(Lx\) to \(\sum w_i\log D_i\); the other parts of the parsing contribute \(B\) per step. Therefore \(\norm P\ge\max_iD_i\ge e^{x|P|}\), so \(q\ge e^x\). For the reverse inequality, choose counts \(N_j\) totaling \(N\), with \(N_j/N\to f_j\). After \(0^L\) apply these counts of the zero-center matrices in any order. The result maps the whole space into the empty state; its restriction there is diagonal with entries \(e^{LB+L\sum_j N_jg_{ij}}\). Its nonzero eigenvalues are those entries. Periodic repetition and the spectral radius formula yield
+\[
+ \log q\le \frac{B+\max_i\sum_jN_jg_{ij}}{N+1}\longrightarrow x .
+\]
+Finally all entries of all individual transitions have absolute value at most \(h\). Each product along a single input-block path has norm bounded by \(C_d(1+s)^{d-1}h^s\) at length \(s\): upper triangular entries are sums over index paths with at most \(d-1\) strict increases. There are finitely many initial blocks. The constant zero letter on the empty state gives the reverse exponential bound, so \(H=h=e^{x+y}\). This proves Theorem~\ref{main}.
+
+For Corollary~\ref{cor}, note that \(\gap_m(y)<\log m\) for finite \(y\), while \(\gap_m(y)\to\log m\) as \(y\to\infty\). At fixed positive \(y\), approach the asserted minimum from below. If the rank of the constructed system is less than the specified \(d\), append an identity block of the difference in dimensions to every generator. This preserves all three radii and increases the minimum word rank by that difference. Rank one gives zero gain directly. To see that the rank-one class is nonempty at every \(y>0\), scalar matrices with minimum modulus \(1\) and maximum modulus \(e^y\) suffice.
+
+\section{Examples and equality}
+With three generators a two-dimensional integer example already rules out replacing \(m\) by \(\sqrt m\) for all families:
+\[
+ A_\pm=\begin{pmatrix}2&\pm1\\0&1\end{pmatrix},\qquad
+ C=\begin{pmatrix}1&0\\0&32\end{pmatrix}.
+\]
+On the line \(v_2=0\) use \(C\); elsewhere repeated applications of \(C\) bring \(v_1/v_2\) into \([-1,1]\), where one of the two binary branches keeps it. Thus \(r=1\), with \(e_1\) giving the lower bound. A word with \(a\) letters \(A_\pm\) and \(b\) letters \(C\) has diagonal \(2^a,2^{5b}\). Testing it, and then repeating a word with \(a=5b\), gives \(q=2^{5/6}>\sqrt3\). The zero off-diagonal in \(C\) and the uniform bound \(32\) on all generator entries give \(H\le32\) by upper triangularity; \(C\) gives equality.
+
+The cardinality constant remains sharp if the generators are required to be rational and invertible. For clarity, use the realization with \(u=1/k,\ k>1\) integral, \(B=k\log b\), and \(1<b<m\) rational. Then \(S=\log b<\log m\), \(r=1\), \(q=b^{k/(k+1)}\), \(H=b^k\), and every coefficient of every generator is rational. Order the coordinates by their index inside the state blocks. The generators are then upper block triangular and their diagonal blocks are entrywise nonnegative weighted transition matrices. Replacing every generator by \(A+\epsilon I\), for positive rational \(\epsilon\) tending to zero outside a finite exceptional set, makes each invertible. In each product its diagonal blocks dominate the original ones entrywise. In particular, from the empty-state input one retains the single-path lower bound \(\norm P\ge q^{|P|}\); and on the first-coordinate diagonal block one retains the lower bound \(r_\epsilon\ge1\). The lower spectral radius is upper semicontinuous as an infimum over lengths of continuous minimum norms. The pointwise radius is upper semicontinuous by the finite strict cover used in (1). Hence \(q_\epsilon\to q,\ r_\epsilon\to1\). Taking \(b\uparrow m,\ k\to\infty\) proves the assertion. These families retain a common invariant subspace.
+
+There is also a finite-word description of equality. For \(q>0\), \(r=q\) holds precisely when some unit vector \(v\) satisfies \(\norm{P v}\ge q^{|P|}\) for every word \(P\). If no such vector exists, each direction admits a strict contraction relative to \(q\); a finite open cover and a small decrease in the common exponential rate imply \(r<q\). The reverse implication follows by testing \(v\). This criterion need not be a finite certificate. A singular-direction test follows from the argument for (2): if \(r<q\), every sequence \(P_t\) with \(\norm{P_t}^{1/t}\to q\) must also have \(s_2(P_t)^{1/t}\to q\), where \(s_2\) is the second largest singular value. Indeed, in normalized units, apply (2) to the first singular direction alone for \(s=\lceil\log(2C\norm P)/X\rceil\) steps. The rank-one approximation of \(P\) gives
+\[
+ 1\le C\norm P\,e^{-Xs}+D s_2(P)e^{Ys},
+ \qquad s_2(P)\ge c\,\norm P^{-Y/X}
+\]
+with \(c>0\) independent of \(P\). In particular, a strict exponential separation of the first two singular directions along a minimizing sequence forces equality.
+
+The exact constant at a prescribed ambient dimension \(n\ge2\), and attainment of the positive-spread boundary of Theorem~\ref{main}, are not determined here.
+
+\section*{Use of artificial intelligence}
+AI tools contributed to problem exploration, the proofs and examples, verification, and drafting of the manuscript.
+
+\begin{thebibliography}{9}
+\bibitem{JM}
+R.~M. Jungers and P.~Mason, On feedback stabilization of linear switched systems via switching signal control, \emph{SIAM J. Control Optim.} \textbf{55} (2017), 1179--1198. \href{https://doi.org/10.1137/15M1027802}{doi:10.1137/15M1027802}.
+\bibitem{DJM}
+C.~P. Dettmann, R.~M. Jungers, and P.~Mason, Lower bounds and dense discontinuity phenomena for the stabilizability radius of linear switched systems, \emph{Systems Control Lett.} \textbf{142} (2020), 104737. \href{https://doi.org/10.1016/j.sysconle.2020.104737}{doi:10.1016/j.sysconle.2020.104737}.
+\bibitem{DZ}
+C.~P. Dettmann and C.~Zhang, Stabilizability and lower spectral radius for linear switched systems with singular matrices, \href{https://arxiv.org/abs/2509.17799}{arXiv:2509.17799}, version 4 (2026).
+\end{thebibliography}
+\end{document}

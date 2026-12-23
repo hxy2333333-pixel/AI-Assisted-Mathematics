@@ -1,0 +1,122 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,geometry,microtype,xcolor,hyperref}
+\geometry{margin=1in}
+\hypersetup{pdftitle={Uniform factor balance with superlinear complexity},pdfauthor={Xinyu Hu},colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\N}{\mathbb N}
+\newcommand{\bits}{\operatorname{bits}}
+\newcommand{\Disc}{\operatorname{disc}}
+\newcommand{\parit}{\operatorname{par}}
+\title{Uniform factor balance with superlinear complexity}
+\author{Xinyu Hu}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Uniform factor balance requires one constant to control, simultaneously for every finite word, the difference between its numbers of occurrences in any two equal-length factors. We construct a uniformly recurrent word on eight letters for which this property holds and the ratio of factor complexity to length tends to infinity. The construction uses a sequence of uniform substitutions over growing alphabets. Each substituted letter is read through affine functions of an integer address in binary coordinates. Two cuts of a binary de Bruijn cycle remove the dependence of short-pattern counts on the next substitution level, up to explicit boundary terms. At a boundary, the addresses on one side form a terminal interval and those on the other an initial interval. Their matching conditions reduce to a bounded number of binary congruence classes, with at most one additional parity condition. This gives a discrepancy estimate independent of both the factor length and the substitution level, while the address alphabet supplies the complexity lower bound.
+\end{abstract}
+
+\section{The question}
+For a word $x$ over a finite alphabet let $\mathcal L_n(x)$ be its set of factors of length $n$ and $p_x(n)=|\mathcal L_n(x)|$. Write $|u|_w$ for the number of occurrences, including overlaps, of $w$ in $u$. The word is \emph{uniformly factor-balanced} if some constant $C$ satisfies
+\[
+       \bigl||u|_w-|v|_w\bigr|\le C
+       \qquad (u,v,w\in\mathcal L(x),\ |u|=|v|).
+\]
+Espinoza, Popoli and Stipulanti constructed a factor-balanced word of positive entropy, where the balance constant is allowed to depend on the factor. They asked whether superlinear complexity is compatible with uniform factor balance \cite[Question 2.4]{EPS}. They also proved that factor-balanced substitutive words have linear complexity.
+
+\begin{theorem}\label{main}
+There exists a uniformly recurrent word $x$ over an eight-letter alphabet which is uniformly factor-balanced and satisfies $p_x(n)/n\longrightarrow\infty$.
+\end{theorem}
+
+We work with starting positions. If $z$ is an indicator sequence of mean $\mu$, write $\Disc(z)\le D$ if its sum over every interval of $L$ consecutive positions differs from $L\mu$ by at most $D$. For an $n$-word, counting in a text window of length $N\ge n$ means counting starts in an interval of length $N-n+1$.
+
+\section{Two codes and a sequence of substitutions}
+Let $B=128$. Choose a circular binary de Bruijn word of order seven: every binary word of length seven occurs once. Existence follows by taking an Euler tour on the directed graph of six-bit words, with the seven-bit words as edges: every vertex has indegree and outdegree two, and appending the six bits of a target vertex gives a path to it from any start. Each six-bit word has two circular occurrences. Cut at the middle of each occurrence of one such word to obtain two rotations $R_0,R_1$ of length $B$. They are distinct since the cycle has least period $B$. They share their first three and last three bits. In either rotation each binary word of length $d\le4$ occurs cyclically exactly $B/2^d$ times. These are all the short-code properties used below.
+
+For $j\ge0$ put $r_j=j+2$, $m_j=2^{r_j}$, $q_j=B m_j$, $H_0=1$, $H_{j+1}=q_j H_j$, and $A_j=\{0,\ldots,m_j-1\}\times\F$. For $r=r_j$, write the bits of $h<m_j$ as $h_0,\ldots,h_{r-1}$, least significant first. Write a parent address $b<m_{j+1}$ as $b=e+2v$, where $e\in\F$, $0\le v<2^r$. Set
+\[
+      L_b(h)=e h_0h_1 + \langle \bits(v),\bits(h)\rangle\ \in\F .
+\]
+The image $\tau_j(b,\eta)$, a word of length $q_j$, has at position $B h+s$ the letter
+\begin{equation}\label{sub}
+        \bigl(h,R_{\eta+L_b(h)}[s]\bigr),\qquad 0\le s<B.
+\end{equation}
+A complete image determines $(b,\eta)$: first read the $m_j$ short codes, then recover the coefficients of the linearly independent Boolean functions $1,h_0,\ldots,h_{r-1},h_0h_1$. All images have the same first letter, and all contain every letter of $A_j$, since both short codes contain both signs. Iteration from these common first letters gives aligned one-sided words $x_j=\tau_j(x_{j+1})$. Write $x=x_0$. Every finite factor of $x$ is in a sufficiently long initial supertile, which occurs in every supertile of the next level. Thus $x$ is uniformly recurrent. The aligned level-$j$ supertiles of $x$ have length $H_j$ and are distinct for distinct letters of $A_j$.
+
+\section{Discrepancy of binary addresses}
+Integer address sets in this section are read periodically in natural order. One residue class modulo $2^k$ has discrepancy at most one. Suppose one also prescribes the parity of the first $a\ge1$ bits of the quotient after fixing the residue. Consecutive quotients $2t,2t+1$ have opposite such parities. The discrepancy of the resulting indicator is at most three, including intervals not aligned to the modulus. The same applies to parity of all address bits on any finite power-of-two period; if the quotient has no remaining bits, one keeps or drops the residue class.
+
+\begin{lemma}\label{internal}
+Let $I\subset[0,2^r)$ be a contiguous integer interval and prescribe values $y_h\in\F$ for $h\in I$. As $b$ varies in natural order modulo $2^{r+1}$, the set
+\[
+   \{b:\text{some }\eta\in\F\text{ satisfies }\eta+L_b(h)=y_h
+          \text{ for every }h\in I\}
+\]
+has indicator discrepancy at most $48$, independently of $I,r$.
+\end{lemma}
+\begin{proof}
+The empty interval imposes no constraint. Fix $e=b\bmod2$ and subtract its quadratic term from the data. Eliminating the common sign forms linear constraints on $v$ from differences of the binary address vectors. Let $s=\max(0,\lfloor\log_2 |I|\rfloor-1)$. The interval contains an aligned block of $2^s$ addresses; hence all first $s$ coordinates of $v$ are determined whenever the system is consistent. After fixing them, each occupied block of size $2^s$ prescribes a single value, up to the common sign, at its quotient address. If different samples in a block prescribe different values there are no solutions.
+
+The quotient addresses form an interval of at most five integers. Consecutive quotient values $t-1,t$ differ in binary by the vector with ones in the first $1+\nu_2(t)$ places. Among at most four consecutive positive integers, at most one is divisible by eight. Fix the first three remaining bits of $v$, or all of them if fewer remain. All the consecutive difference constraints are now decided except for at most one. That one, if not decided already, prescribes the parity of an initial segment of the \emph{remaining} bits. Thus the original set is a disjoint union of at most $2\cdot 2^3$ residue classes with at most one quotient-parity condition each. The extra factor two accounts for $e$. The stated estimate follows.
+\end{proof}
+
+\begin{lemma}\label{ends}
+For a prefix $I=[0,l)$ or suffix $I=[2^r-l,2^r)$ of the address interval, the condition in Lemma \ref{internal} without fixing $\eta$ is a union of at most four low-bit residue classes. The prefix condition with \emph{fixed} $\eta$ is still a union of at most four such classes. A suffix condition with fixed $\eta$ is a union of at most four low-bit classes with at most one prescription on the parity of all the bits of $b$. An empty interval imposes no constraint.
+\end{lemma}
+\begin{proof}
+For $l>0$ set $s=\lfloor\log_2 l\rfloor$. A prefix contains all addresses below $2^s$, and none has a nonzero bit above index $s$. With $e$ fixed, differences determine the first $s$ bits of $v$ and can use at most one further bit. The value at $0$ is independent of $b$. This proves both prefix statements. In the suffix write $h=2^r-1-z$ for $0\le z<l$. Complementing all bits replaces $h_0h_1$ by $1+z_0+z_1+z_0z_1$. Differences again determine only low bits in the same manner. The reference value $L_b(2^r-1)=e+\sum_i v_i$ is the parity of all bits of $b$. For either half, listing the two choices of $e$ and the at most two choices for the additional bit gives the bound four.
+\end{proof}
+In particular, an intersection of a suffix test on $b$ and a prefix test on either $b$ or $b+1\bmod 2^{r+1}$ has discrepancy at most $48$, for either convention on each common sign. Indeed, the second test imposes no full parity, and its low-bit congruences remain low-bit congruences under translation. There are at most sixteen intersections of residue classes, each retaining at most one full parity.
+
+\section{Counting a fixed-phase pattern}
+\begin{proposition}\label{local}
+Fix $j$, a word $v$ in $A_j$ of length $1\le t\le2q_j+1$, and an offset $0\le a<q_j$. The indicator of
+\[
+       x_j[q_jM+a,\,q_jM+a+t)=v,\qquad M=0,1,\ldots ,
+\]
+has discrepancy at most $60B$.
+\end{proposition}
+\begin{proof}
+Write $q=q_j$ and $m=m_{j+1}$. The segment meets $d=\lceil(a+t)/q\rceil\le3$ parent images. A wrong first coordinate in any observed letter makes the indicator zero. Otherwise, within each parent image, each portion of a length-$B$ code is either inconsistent with both $R_0,R_1$, compatible with both, or determines a unique code. If there is an inconsistency the event is empty. Otherwise discard any unconstrained code positions. The tested group addresses in each parent form an interval $I_i$: every complete code determines its sign, and only the two outermost codes of a consecutive segment can be partial. When $d\ge2$, $I_0$ is a suffix (or empty) and $I_{d-1}$ a prefix (or empty); each intermediate image is completely determined. For example, in a nonempty suffix the last code is either complete or is the only partly observed code, so its last address is tested whenever the suffix imposes any test.
+
+Write $M=Bu+s$, $0\le s<B$, and set $b=u\bmod m$. The next $d$ parent letters start with address $b$; at a length-$B$ boundary it becomes $b+1\bmod m$. Their signs come from a short code at the next level. First count $s$ as if that short code were circular and the address remained $b$ throughout. Let $E_0(b)$ express that in each parent there is a sign $\eta_i$ compatible with the tests on $I_i$. Each nonempty $I_i$ fixes that sign uniquely when it is possible. If $k$ intervals are nonempty, the circular count is therefore $B2^{-k}\mathbf1_{E_0}(b)$. Indeed, the cyclic $d$-bit histogram of either short code is uniform, also after forgetting any subset of the bits.
+
+For each of the last $d-1$ positions $s$ of a short code, subtract the artificial circular indicator and add its true indicator. All signs required at such a seam lie among the common last or first three bits of the short codes. They are thus \emph{fixed independently of all higher letters}, even if the address wraps at $m$. In the artificial term the tested addresses of every parent are $b$; in the true term the parents that start beyond the seam use $b+1$.
+
+All the address indicators just described have discrepancy at most $48$. When $d=1$, only the internal test of Lemma \ref{internal} occurs, with no seam correction. When $d=2$, the suffix is tested on $b$ and the prefix on $b$ or $b+1$, as covered by Lemma \ref{ends} and the observation following it. When $d=3$, the entire middle parent fixes its address and sign by injectivity. Its address is $b$ or $b+1$ according to the specified seam, so the address set is empty or a singleton modulo $m$ in every term. The coefficient $B2^{-k}$ is independent of $b$.
+
+Thus the exact count in each complete length-$B$ group depends only on $b$. It is a sum of the circular term and at most four signed indicators. For a consecutive string of complete groups the discrepancy from its periodic mean is at most $48(B+4)$. The two partial groups at the ends of an arbitrary interval cost at most $2B$. Since $B=128$, this is below $60B$ and also proves existence of the asserted mean.
+\end{proof}
+
+\section{Recovering the phase and proving uniform balance}
+For a factor $w$ of length $n\ge2H_j$, its starting phase modulo $H_j$ is determined by the word itself. Indeed, suppose the phase modulo $H_i$ has been recovered for $i<j$. Decode the complete level-$i$ supertiles inside $w$. There are at least $\lfloor n/H_i\rfloor-1\ge2q_i-1$ of them. Their first coordinates follow the pattern
+\[
+       0^B\,1^B\,\cdots\,(m_i-1)^B
+\]
+read periodically. Within any $B+1$ consecutive letters there is a transition, and its position and values fix the phase modulo $q_i$. This recovers the initial phase modulo $H_{i+1}$. The induction starts with $H_0=1$.
+
+For $n\ge2$ take $j$ maximal with $2H_j\le n$ and fix the recovered phase. There is at least one complete level-$j$ supertile in $w$. Including at most two partial end supertiles, it meets at most $t\le2q_j+1$ supertiles. The first coordinate of any one decoded full supertile leaves at most $B$ possible offsets $a$ for the first intersected level-$j$ tile modulo $q_j$. At each such offset the first coordinates of both partial end letters are forced, and only their signs may be unknown. Test the at most four choices against the observed partial supertiles. Thus the starts of $w$ are a disjoint union of at most $4B$ events as in Proposition \ref{local}, each on its own progression of step $H_j q_j$ (or distinguished by its actual partial letters). No artificial boundary at the left of the one-sided word is needed: the first intersected tile is the one containing the candidate start. For $n=1$ the same reduction works at level zero without any decoding.
+
+In a text interval of $L$ starts, each such progression contributes an interval of $M$'s with length differing from $L/(H_jq_j)$ by at most one. Proposition \ref{local} therefore bounds discrepancy of the full occurrence indicator by $4B(60B+1)$. In particular two equal-length text windows have occurrence counts differing by at most $8B(60B+1)\le 512B^2$. This proves the balance assertion of Theorem \ref{main}.
+
+\section{The complexity bound}
+Fix $j$, and abbreviate $H=H_j$, $m=m_j$, $q=Bm$. For $2H\le n<2qH$ put $t=\lfloor n/H\rfloor$. For any starting phase modulo $H$, the first complete supertile can have any of the $m$ first coordinates. Every letter is present arbitrarily far to the right, so any missing part to its left can be supplied. Distinct first coordinates give distinct words of this phase, and distinct phases are distinguishable. Hence $p_x(n)\ge Hm$. In particular $p_x(n)/n\ge m/(16B+1)$ when $t<16B$.
+
+Consider $16B\le t\le q/4$. At each starting phase place the first complete level-$j$ tile at address $Bz$ inside a parent, with $1\le z\le m/2$. At least $t-1$ consecutive level-$j$ tiles are completely visible; the first $\ell=\lfloor(t-1)/B\rfloor$ groups of $B$ tiles therefore show the whole short codes for addresses $z,\ldots,z+\ell-1$. These groups are inside the parent. This interval contains an aligned dyadic block of length $2^s\ge\ell/4$. Taking $e=0,\eta=0$ and varying the first $s$ bits of $v$ in $b=e+2v$ gives $2^s$ distinct sign patterns on the dyadic block: the binary address vectors there realize all $s$ low-bit vectors. Distinct signs give distinct length-$B$ codes. All these choices of parent occur in $x_{j+1}$. Different $z$ yield different first coordinates in the first completely visible tile. It follows that
+\[
+ p_x(n)\ \ge\ H\,\frac m2\,\frac{\ell}{4}
+            \ \ge\ \frac{Hm t}{16B}.
+\]
+Consequently $p_x(n)/n\ge m/(32B)$ in this range. Finally, for large $j$ and $q/4<t<2q$ apply this bound to $n_0=(q/4)H$. Since $p_x$ is nondecreasing and $n<8n_0$, we obtain $p_x(n)/n\ge m/(256B)$. Together the estimates give $p_x(n)/n\ge m_j/(256B)$ throughout $[2H_j,2H_{j+1})$ for large $j$. As $m_j=2^{j+2}$, the ratio tends to infinity. This completes the proof.
+
+\paragraph{AI use.} An OpenAI language model participated substantially in developing the construction and its proof, writing the manuscript and preparing the accompanying finite checks. The proof does not depend on the checks. The present manuscript is a candidate for independent mathematical review.
+
+\begin{thebibliography}{9}
+\bibitem{EPS} B. Espinoza, P. Popoli and M. Stipulanti, \emph{Factor-balancedness, linear recurrence, and factor complexity}, arXiv:2602.03746 (2026). \url{https://arxiv.org/abs/2602.03746}.
+\end{thebibliography}
+\end{document}

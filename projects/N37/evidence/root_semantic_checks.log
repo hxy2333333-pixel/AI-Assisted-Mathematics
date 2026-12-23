@@ -1,0 +1,5 @@
+N37.q24_unconditional : UniformFactorBalanced x (512 * ↑B ^ 2) ∧ Superlinear p ∧ UniformRecurrence8 x
+'N37.q24_unconditional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'root_actual_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'root_true_all_length_complexity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'root_alphabet_and_recurrence' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,453 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm]{geometry}
+\usepackage{mathpazo}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+
+\definecolor{primary}{RGB}{27,54,93}
+\definecolor{accent}{RGB}{166,28,60}
+
+\usepackage[colorlinks=true,linkcolor=primary,citecolor=primary,urlcolor=primary]{hyperref}
+
+\setlength{\parskip}{5pt plus 2pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gray}Time-Optimal Coordination of Two Translating Unit Discs in the Empty Plane}
+\fancyhead[R]{\small\color{gray}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\disk}{\overline{\mathbb{D}}}
+\newcommand{\Topt}{T_{\mathrm{opt}}}
+\newcommand{\Hess}{\operatorname{Hess}}
+
+\title{\vspace{-1.0em}\textbf{Time-Optimal Coordination of Two Translating Unit Discs\\in the Empty Plane}}
+\author{Xinyu Hu}
+\date{December 17, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We solve the minimum-makespan motion-planning problem for two labelled open unit discs translating without collision in the obstacle-free plane between arbitrary prescribed start and target configurations. The infinite-dimensional trajectory optimization problem is reduced to at most two strictly concave maximization problems over the closed two-dimensional unit disc. In midpoint and relative coordinates, the relative path can be fixed in advance: it is either a visible straight segment or one of two tangent--unit-arc--tangent paths around the forbidden unit disc. A constant dual vector prices the midpoint displacement and induces a family of elliptic norms on relative velocity, all of which share the same shortest relative path in every obstructed winding class. Maximizing the resulting lower bound yields an explicit trajectory lift on which both discs move at unit speed, including when the dual maximizer lies on the boundary of the unit disc. Extra windings are strictly suboptimal, and whenever the optimal makespan exceeds the longest individual displacement, the optimal motion is unique within each minimizing orientation class. We also establish a necessary and sufficient criterion for one disc to move along a straight line, derive an exact elliptic-integral formula with variable real-analytic curvatures and a 23-digit certified numerical enclosure for the classical pass-around instance of Demaine et al., and provide a residual optimality certificate together with a polynomial-bit-complexity approximation algorithm for rational inputs. The main theorem, calibration lemmas, optimal lift, and straight-line characterization have been formally verified end-to-end in Lean~4.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+Coordinated motion planning for multiple geometric robots seeks collision-free trajectories between prescribed start and target configurations while optimizing a global quality measure. Even in the absence of environmental obstacles and for only two identical unit-disc robots translating in the Euclidean plane, the choice of objective fundamentally alters the geometry of optimal motions. When the objective is the sum of the two path lengths (\emph{MinSum}), Kirkpatrick and Liu~\cite{kl2016} gave an exact characterization of shortest motions composed of at most six line segments and circular arcs, later extended to pairs of arbitrary convex centrally-symmetric robots~\cite{kl2025} and adapted to translating squares by Esteban, Halperin, and Silveira~\cite{ehs2025}.
+
+By contrast, minimizing the \emph{makespan}---the total time until both robots reach their targets under a unit bound on individual speeds---remained open even for two unit discs in the empty plane. Abrahamsen and Halperin~\cite{ah2026} highlighted this gap in their survey of open problems in geometric robotics (Problem \textsc{2DiscsNoObstacles}), noting that while MinSum is characterized, the makespan, MinMax, and FlowTime objectives remained unresolved. The minimum-makespan question for two translating unit discs in the empty plane was posed explicitly in Section~2 of the WAFR 2026 Open Problems Session~\cite{wafr2026}, which also recalled the classical ``pass-around'' instance of Demaine, Fekete, Keldenich, Meijer, and Scheffer~\cite[Sec.~5.4, Fig.~19]{demaine2019} (Section~9, Fig.~20 in the preprint): one disc starts and ends at the origin while the other moves from $(-2,0)$ to $(2,0)$. In that instance, circular-arc detours were historically used as benchmarks, while the WAFR summary attributed the noncircularity of the true optimum to a personal communication from Jack Stade. In related obstacle-bearing settings, Agarwal et al.~\cite{agarwal2025} showed that for two unit squares in a rectilinear polygonal environment under the $\ell_1$ metric, MinSum is solvable in polynomial time whereas MinMakespan is NP-hard, and Abrahamsen et al.~\cite{abrahamsen2025} established PSPACE-hardness for reconfiguration of unit squares and discs in simple polygonal settings.
+
+In this paper, we resolve the minimum-makespan problem for two labelled translating unit discs in the obstacle-free plane for arbitrary feasible start and target configurations. Our central mathematical contribution is an exact duality and calibration reduction: the infinite-dimensional trajectory optimization problem over pairs of absolutely continuous planar curves collapses to at most two strictly concave maximization problems on the closed unit disc $\disk \subset \R^2$. More specifically:
+\begin{itemize}
+\item In midpoint and relative coordinates, a constant dual vector $p \in \disk$ pricing the net midpoint displacement induces a pointwise elliptic norm $f_p(\dot r)$ on relative velocity (Lemma~\ref{lem:support}).
+\item By constructing an explicit divergence-like calibration field and applying integration by parts to a clipped running polar angle, we prove that \emph{every} elliptic norm $f_p$ ($p\in\disk$) admits the exact same shortest relative path $\gamma_{\eta,k}$---a tangent--unit-arc--tangent curve---in each obstructed winding class $(\eta,k)$, without assuming monotonicity or a priori existence of a shortest path (Lemma~\ref{lem:calibration}).
+\item Maximizing the resulting dual functional $H_{\gamma_{\eta,0}}(p)$ over $\disk$ excludes singular boundary points by one-sided logarithmic divergence and produces an explicit trajectory lift on which both discs move at exact unit speed throughout, with an appended unit-speed common translation when the maximizer lies on $\partial\disk$ (Theorem~\ref{th:main}).
+\item We prove that extra windings increase the makespan by at least $4$ per full turn, establish uniqueness within each minimizing class whenever $\Topt > d$, and give a necessary and sufficient criterion for $\Topt = d$ together with a complete characterization of all optimal motions in that regime (Corollary~\ref{cor:straight}).
+\item For the pass-around instance of Demaine et al.~\cite{demaine2019}, Theorem~\ref{th:main} specializes to a single-variable elliptic-integral equation $K(h)-E(h)=h$, giving $\Topt = 2K(h) \approx 4.15666544605778375129241$ (certified to 23 decimal places by exact rational arithmetic) and proving that neither optimal trajectory contains a circular subarc (Section~\ref{sec:example}).
+\item Finally, we establish a pointwise residual optimality certificate and a polynomial-bit-complexity approximation algorithm for rational inputs (Theorem~\ref{th:bits}), and summarize an end-to-end Lean~4 formalization of the main theorem and its corollaries (Section~\ref{sec:lean}).
+\end{itemize}
+
+\section{Problem Formulation, Coordinate Reduction, and Main Result}\label{sec:formulation}
+
+\subsection{Motion model and speed conventions}
+
+Let two labelled open unit discs in $\R^2$ have prescribed initial centers $A_0, B_0 \in \R^2$ and target centers $A_1, B_1 \in \R^2$ satisfying the feasibility condition $\norm{A_0 - B_0} \ge 2$ and $\norm{A_1 - B_1} \ge 2$. A \emph{motion} of duration $T \ge 0$ consists of absolutely continuous center curves $A, B : [0,T] \to \R^2$ such that $A(0)=A_0$, $A(T)=A_1$, $B(0)=B_0$, $B(T)=B_1$, and
+\[
+ \norm{A(t) - B(t)} \ge 2 \qquad \text{for all } t \in [0,T].
+\]
+Contact ($\norm{A(t)-B(t)} = 2$) is permitted, and there are no obstacles, acceleration bounds, or curvature constraints; instantaneous changes of velocity direction are allowed.
+
+Two speed conventions appear in the literature. The WAFR 2026 formulation~\cite{wafr2026} requires each disc to be either stationary or moving at unit speed almost everywhere, i.e., $\norm{\dot A(t)}, \norm{\dot B(t)} \in \{0,1\}$ for almost every $t\in[0,T]$. The survey of Abrahamsen and Halperin~\cite{ah2026} uses the relaxed bound $\norm{\dot A(t)}, \norm{\dot B(t)} \le 1$ almost everywhere. Throughout this paper, all lower bounds are proved under the relaxed constraint $\norm{\dot A}, \norm{\dot B} \le 1$ a.e., whereas every explicit optimal construction satisfies $\norm{\dot A} = \norm{\dot B} = 1$ on every moving piece, with at most finitely many joins. Consequently, both speed conventions yield the exact same minimum makespan $\Topt$.
+
+\subsection{Midpoint and relative coordinates}
+
+Introduce the midpoint and relative half-difference coordinates
+\[
+ \begin{gathered}
+ m = \tfrac12(A+B), \qquad r = \tfrac12(A-B), \qquad
+ M = m_1 - m_0, \qquad V = r_1 - r_0, \\
+ D_\sigma = M + \sigma V \quad (\sigma \in \{+1,-1\}), \qquad
+ d = \max_{\sigma=\pm 1}\norm{D_\sigma},
+ \end{gathered}
+\]
+where subscripts $0,1$ denote initial and final values. Notice that $D_{+1} = A_1 - A_0$ and $D_{-1} = B_1 - B_0$, so $d = \max\{\norm{A_1-A_0}, \norm{B_1-B_0}\}$ is the trivial endpoint lower bound $T \ge d$. The collision-avoidance constraint becomes $\norm{r(t)} \ge 1$ for all $t\in[0,T]$, i.e., $r(t)$ must stay outside the open unit disc $\mathbb{D} = \{x\in\R^2 : \norm{x} < 1\}$. Writing $u = \dot m$ and $v = \dot r$, the joint speed functional is
+\[
+ F(u,v) = \max\big\{\norm{u+v},\, \norm{u-v}\big\},
+\]
+and the relaxed speed constraint reads $F(\dot m(t), \dot r(t)) \le 1$ for almost every $t\in[0,T]$.
+
+\subsection{Visible and obstructed configurations}
+
+\paragraph{The visible case.}
+If the closed line segment $[r_0, r_1]$ avoids the open unit disc $\mathbb{D}$ (including the case of tangency to $\partial\mathbb{D}$), then $\Topt = d$. Indeed, if $V = 0$ and $M = 0$, the discs remain stationary with $T = 0$; if $V = 0$ and $M \ne 0$, both centers translate together along $M/\norm{M}$ at unit speed for time $\norm{M} = d$. If $V \ne 0$, choose $\sigma \in \{+1,-1\}$ with $\norm{D_\sigma} = d$, and set $p = D_\sigma/d$, $e = V/\norm{V}$, and $a = \sigma p \cdot e$. Since $\norm{D_\sigma}^2 \ge \norm{D_{-\sigma}}^2$ implies $\sigma M \cdot V \ge 0$, we have
+\[
+ a = \frac{\norm{V}^2 + \sigma M \cdot V}{d\norm{V}} > 0, \qquad
+ \tau = \frac{\norm{V}}{a} \le d.
+\]
+For $0 \le t \le \tau$, set $\dot r = a e$ and $\dot m = p - \sigma a e$; then one center has velocity $p$ and the other has velocity $p - 2\sigma a e$, and $\norm{p - 2\sigma a e}^2 = \norm{p}^2 - 4\sigma a (p\cdot e) + 4a^2 = 1$, so both discs move at exact unit speed while $r(t)$ traverses $[r_0, r_1]$. For the remaining time $d - \tau$, set $\dot r = 0$ and $\dot m = p$. The net midpoint displacement is $\tau(p - \sigma a e) + (d-\tau)p = d p - \sigma V = D_\sigma - \sigma V = M$, and both discs move at unit speed throughout.
+
+\paragraph{Obstructed configurations and reference paths.}
+Suppose henceforth that the segment $[r_0, r_1]$ meets the open unit disc $\mathbb{D}$. Set
+\[
+ \alpha_i = \arccos(1/\norm{r_i}) \in [0, \pi/2), \qquad
+ \ell_i = \sqrt{\norm{r_i}^2 - 1} \ge 0 \qquad (i = 0,1).
+\]
+A segment $[r_0, r_1]$ avoids $\mathbb{D}$ if and only if there exists a unit vector $n$ such that $n\cdot r_i \ge 1$ for $i=0,1$: the direction of the point of $[r_0, r_1]$ closest to the origin suffices when the segment misses $\mathbb{D}$, and the converse is immediate by convexity. The two angular intervals $\{n \in S^1 : n\cdot r_i \ge 1\}$ have half-widths $\alpha_0, \alpha_1$ around $r_0/\norm{r_0}$ and $r_1/\norm{r_1}$, so they fail to intersect if and only if the smaller angle between $r_0$ and $r_1$ is strictly larger than $\alpha_0 + \alpha_1$.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{fig1_geometry_and_reference.pdf}
+\caption{(a)~Relative-space obstacle $\norm{r}<1$, tangent arms $\ell_0, \ell_1$, contact angles $\alpha_0, \alpha_1$, moving frame $(n,e)$, and the two zero-extra-winding reference paths $\gamma_{+,0}$ and $\gamma_{-,0}$. (b)~Dual unit disc $\disk$, polar plot of the elliptic norm $f_p(e) = \sqrt{1-(p\cdot n)^2}$, and the lifted unit-speed center velocities $\dot A = bn + fe$ and $\dot B = bn - fe$.}
+\label{fig:geometry}
+\end{figure}
+
+Choose an orientation $\eta \in \{+1,-1\}$ (counterclockwise or clockwise), and let $\Delta_\eta \in (0, 2\pi)$ denote the oriented turn from $r_0$ to $r_1$ in the sense of $\eta$. With the quarter-turn operator $J(x,y) = (-y,x)$, define the rotating orthonormal frame
+\[
+ n(w) = \operatorname{Rot}(\eta w)\frac{r_0}{\norm{r_0}}, \qquad
+ e(w) = \eta J n(w), \qquad
+ n'(w) = e(w), \quad e'(w) = -n(w).
+\]
+Every continuous polar-angle lift of an admissible relative path $r:[0,T]\to\R^2\setminus\mathbb{D}$ from $r_0$ to $r_1$ has net oriented turn $\eta D$ with $D = \Delta_\eta + 2\pi k$ for a unique orientation $\eta \in \{+1,-1\}$ and integer $k \ge 0$; we call $(\eta, k)$ the \emph{winding class} of $r$. The \emph{reference path} $\gamma_{\eta,k}$ (Figure~\ref{fig:geometry}a) is the concatenation of:
+\begin{enumerate}
+\item the tangent segment of length $\ell_0$ from $r_0$ to $n(\alpha_0)$ in direction $e(\alpha_0)$;
+\item the unit-circle arc $w \mapsto n(w)$ for $\alpha_0 \le w \le D - \alpha_1$;
+\item the tangent segment of length $\ell_1$ from $n(D-\alpha_1)$ to $r_1$ in direction $e(D-\alpha_1)$.
+\end{enumerate}
+Either or both tangent arms may degenerate to zero length (when $\norm{r_i} = 1$), whereas the circular arc always has strictly positive length $D - \alpha_0 - \alpha_1 > 0$. We parameterize $\gamma_{\eta,k}$ by arclength $s$, writing $e = \gamma'$ for its unit tangent and $n = -\eta J e$ for the outward unit normal, which is constant along each tangent arm. Note that $\gamma_{\eta,k}$ lies in the prescribed winding class $(\eta,k)$.
+
+\subsection{Main theorem}
+
+\begin{theorem}[Makespan and construction]\label{th:main}
+For $p \in \disk = \{p \in \R^2 : \norm{p} \le 1\}$, define the elliptic norm and dual functional
+\[
+ f_p(v) = \sqrt{(1 - \norm{p}^2)\norm{v}^2 + (p\cdot v)^2}, \qquad
+ H_\gamma(p) = p\cdot M + \int_\gamma f_p(e)\dd s.
+\]
+For an obstructed configuration, the minimum makespan is
+\[
+ \boxed{\displaystyle
+ \Topt = \min_{\eta=\pm 1}\ \max_{p\in\disk} H_{\gamma_{\eta,0}}(p).}
+\]
+More generally, the minimum makespan within the winding class $(\eta,k)$ is exactly $\max_{p\in\disk} H_{\gamma_{\eta,k}}(p)$. For each class $(\eta,k)$, the maximizer $p \in \disk$ is unique, and writing $b = p\cdot n$ and $f = \sqrt{1-b^2}$ along $\gamma = \gamma_{\eta,k}$, one has $f > 0$ everywhere on $\gamma$. Lift the reference path by
+\begin{equation}\label{eq:lift}
+ r = \gamma(s), \qquad
+ \frac{\mathrm{d}m}{\mathrm{d}s} = \frac{b\,n}{f}, \qquad
+ \frac{\mathrm{d}t}{\mathrm{d}s} = \frac{1}{f}.
+\end{equation}
+If $\norm{p} < 1$, this lift is the complete optimal motion. If $\norm{p} = 1$, append a common translation of both centers by $\lambda p$ at unit speed, where $\lambda = \norm{M - \int_\gamma (b\,n/f)\dd s}$. No extra winding ($k \ge 1$) is optimal. Finally, if $\Topt > d$, every optimal motion is one of the indicated lifts, unique within each minimizing orientation class.
+\end{theorem}
+
+\section{Pointwise Duality and Global Calibration}\label{sec:calibration}
+
+The lower bound in Theorem~\ref{th:main} rests on two elementary but sharp lemmas: a pointwise inequality decoupling midpoint and relative velocities, and a simultaneous calibration showing that all elliptic norms $f_p$ share the same global shortest relative path in each winding class.
+
+\begin{lemma}[Pointwise support]\label{lem:support}
+For every $p \in \disk$ and $u, v \in \R^2$,
+\[
+ F(u,v) \ge p\cdot u + f_p(v).
+\]
+If $\norm{p} < 1$, then equality for $v \ne 0$ forces $u = \norm{v}\, b n / f$, where $e = v/\norm{v}$, $n$ is a unit normal to $e$, $b = p\cdot n$, and $f = f_p(e) = \sqrt{1-b^2}$. For $v = 0$ and $\norm{p} < 1$, equality forces $u = 0$.
+\end{lemma}
+\begin{proof}
+If $v = 0$, then $F(u,0) = \norm{u} \ge p\cdot u = p\cdot u + f_p(0)$, with strict inequality unless $u = 0$ when $\norm{p} < 1$. Suppose now that $v = h e$ with $h = \norm{v} > 0$ and $\norm{e} = 1$, and write $u = x e + y n$ in the orthonormal basis $(e,n)$. Using $\norm{p}^2 = (p\cdot e)^2 + b^2$, we observe that $f = \sqrt{1 - b^2} = \sqrt{(1-\norm{p}^2) + (p\cdot e)^2} \ge \abs{p\cdot e}$, with strict inequality whenever $\norm{p} < 1$. Taking the inner product of $(h+\abs{x}, y)$ with the unit vector $(f, b)$ gives
+\[
+ F(u,v) = \sqrt{(h+\abs{x})^2 + y^2}
+ \ \ge\ f(h+\abs{x}) + b y
+ \ \ge\ h f + (p\cdot e)x + (p\cdot n)y
+ \ =\ f_p(v) + p\cdot u.
+\]
+When $\norm{p} < 1$, strictness of $f > \abs{p\cdot e}$ forces $x = 0$ for equality, and equality in the Cauchy--Schwarz step then forces $(h, y)$ to be a nonnegative multiple of $(f, b)$, i.e., $y = h b / f$.
+\end{proof}
+
+Integrating Lemma~\ref{lem:support} over $[0,T]$ for any admissible motion with $F(\dot m, \dot r) \le 1$ a.e.\ immediately yields
+\[
+ T \ge \int_0^T F(\dot m, \dot r)\dd t \ge p\cdot M + \int_0^T f_p(\dot r)\dd t
+\]
+for every $p \in \disk$. The next lemma minimizes the relative-path integral globally over all admissible curves in a fixed winding class $(\eta,k)$, including non-monotone curves that backtrack or wind back and forth.
+
+\begin{lemma}[Simultaneous shortest paths]\label{lem:calibration}
+For any admissible relative path $r : [0,T] \to \R^2\setminus\mathbb{D}$ in the winding class $(\eta,k)$ and any $p \in \disk$,
+\[
+ \int_0^T f_p(\dot r)\dd t \ \ge\ \int_{\gamma_{\eta,k}} f_p(e)\dd s.
+\]
+If $\norm{p} < 1$, equality holds if and only if $r$ is a monotone traversal of $\gamma_{\eta,k}$ (allowing pauses).
+\end{lemma}
+\begin{proof}
+Assume first that $\norm{p} < 1$. The matrix $C = (1-\norm{p}^2)I + p p^{\mathsf{T}}$ is symmetric positive definite with $\det C = 1 - \norm{p}^2 > 0$, and $f_p(v) = \sqrt{v^{\mathsf{T}} C v}$. For $w \in \R$, define
+\[
+ q(w) = \frac{C e(w)}{f_p(e(w))}, \qquad
+ c(w) = \frac{\det C}{f_p(e(w))^3} > 0.
+\]
+By Cauchy--Schwarz in the $C$-inner product, $q(w)\cdot v \le f_p(v)$ for all $v \in \R^2$, with equality if and only if $v$ is a nonnegative scalar multiple of $e(w)$. Differentiating $q(w)$ using $e' = -n$ shows that $q'(w)\cdot e(w) = 0$, while
+\[
+ q'(w)\cdot n(w) = -\frac{(n\cdot C n)(e\cdot C e) - (n\cdot C e)^2}{f_p(e)^3} = -\frac{\det C}{f_p(e)^3} = -c(w),
+\]
+so $q'(w) = -c(w)n(w)$.
+
+Write $r(t) = \rho(t) n(\theta(t))$ with $\rho(t) = \norm{r(t)} \ge 1$ and an absolutely continuous polar-angle lift $\theta : [0,T] \to \R$ satisfying $\theta(0) = 0$ and $\theta(T) = D = \Delta_\eta + 2\pi k$; such a lift is obtained by integrating $\dot\theta = \eta\det(r, \dot r)/\norm{r}^2$. Define the clipped running maximum angle
+\[
+ h(t) = \min\Big\{D - \alpha_1,\ \max\Big\{\alpha_0,\ \max_{0\le u\le t}\theta(u)\Big\}\Big\}.
+\]
+Then $h$ is nondecreasing and absolutely continuous, because its increase over any subinterval $[t_1,t_2]$ is bounded by $\int_{t_1}^{t_2}\abs{\dot\theta}\dd t$. We claim that $h$ is locally constant on the open set $U = \{t \in (0,T) : h(t) \ne \theta(t)\}$. Indeed, if $\theta(t) < h(t)$, then by continuity $\theta < h(t)$ on a neighborhood of $t$; since either $h(t) = \alpha_0$ or the level $h(t)$ was already attained strictly before that neighborhood, $h$ remains constant near $t$. If instead $\theta(t) > h(t)$, then the upper clip $h(t) = D - \alpha_1$ is active throughout a neighborhood of $t$. Consequently, $\dot h(t) = 0$ everywhere on $U$, so $h = \theta$ almost everywhere on $\{\dot h > 0\}$. At every such time, $n(h(t))\cdot r(t) = \rho(t) \ge 1$. Integrating by parts therefore yields
+\begin{align*}
+ \int_0^T f_p(\dot r)\dd t
+ &\ge \int_0^T q(h)\cdot \dot r\dd t \\
+ &= \big[q(h)\cdot r\big]_0^T + \int_0^T c(h)\dot h\,\big(n(h)\cdot r\big)\dd t \\
+ &\ge q(D-\alpha_1)\cdot r_1 - q(\alpha_0)\cdot r_0 + \int_{\alpha_0}^{D-\alpha_1} c(w)\dd w.
+\end{align*}
+Since $\gamma_{\eta,k}$ has tangent $e(\alpha_0)$ on the first arm, lies on the unit circle with $r = n(h)$ on the arc, and has tangent $e(D-\alpha_1)$ on the second arm, both inequalities are equalities along $\gamma_{\eta,k}$. This establishes the lower bound directly without assuming a priori existence of a shortest path. For $\norm{p} = 1$, apply the bound to $(1-\epsilon)p$ and pass to the limit $\epsilon \downarrow 0$ by dominated convergence using $0 \le f_p(v) \le \norm{v}$.
+
+For equality when $\norm{p} < 1$, both inequalities must be equalities: $\dot r = a(t) e(h)$ with $a \ge 0$ a.e., and $r = n(h)$ a.e.\ on $\{\dot h > 0\}$. Set $z(t) = r(t)\cdot e(h(t))$. Differentiating gives
+\[
+ (r\cdot n(h))' = \dot r\cdot n(h) + r\cdot e(h)\dot h = z\dot h = 0 \quad \text{a.e.},
+\]
+because $r = n(h)$ implies $z = 0$ a.e.\ on $\{\dot h > 0\}$. Since $r(0)\cdot n(\alpha_0) = \norm{r_0}\cos\alpha_0 = 1$, it follows that $r\cdot n(h) \equiv 1$ on $[0,T]$, and hence $\dot z = a - \dot h$ a.e. On every open interval where $z \ne 0$, we have $\dot h = 0$ a.e., so $h$ is constant and $\dot z = a \ge 0$, meaning $z$ is nondecreasing. Because $z(0) = -\ell_0 \le 0$ and $z(T) = \ell_1 \ge 0$, $z$ can be negative only on an initial interval (where $h \equiv \alpha_0$, tracing the first tangent arm monotonically) and positive only on a final interval (where $h \equiv D - \alpha_1$, tracing the second tangent arm monotonically). Between these intervals $z \equiv 0$, so $r = n(h)$ monotonically traverses the unit-circle arc.
+\end{proof}
+
+\section{Attainment, Uniqueness, and Straight-Line Characterization}\label{sec:attainment}
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+Combining Lemmas~\ref{lem:support} and~\ref{lem:calibration} shows that $T \ge H_{\gamma_{\eta,k}}(p)$ for every $p \in \disk$ and every admissible motion in class $(\eta,k)$. For fixed $\gamma = \gamma_{\eta,k}$, the integrand $f_p(e) = \sqrt{1 - (p\cdot n)^2}$ is continuous on $\disk$ and strictly concave as a function of $p\cdot n \in [-1,1]$. Because the circular arc of $\gamma$ has strictly positive length $D - \alpha_0 - \alpha_1 > 0$, the unit normals $\{n(s)\}$ along $\gamma$ span $\R^2$. Hence $H_\gamma$ is continuous and strictly concave on the compact convex set $\disk$, so it has a unique maximizer $p \in \disk$.
+
+We next rule out boundary singularities. The only points of $\disk$ where $f_p(e)$ can vanish on $\gamma$ are boundary points $\norm{p} = 1$ for which $\abs{p\cdot n(s_0)} = 1$ at some $s_0 \in \gamma$. For such a $p$ and any $t \in (0,1)$, setting $b = p\cdot n$ gives
+\[
+ \frac{\mathrm{d}}{\mathrm{d}t} H_\gamma(t p)
+ = p\cdot M - \int_\gamma \frac{t b^2}{\sqrt{1 - t^2 b^2}}\dd s.
+\]
+As $t \uparrow 1$, the integrand increases monotonically to $b^2/\sqrt{1-b^2}$. If $\abs{p\cdot n} = 1$ on a tangent arm of positive length, the limiting integral is trivially $+\infty$. If $\abs{p\cdot n(w_0)} = 1$ at an arc angle $w_0 \in [\alpha_0, D-\alpha_1]$, then near $w_0$ the limiting integrand equals $\cos^2(w-w_0)/\abs{\sin(w-w_0)}$, whose one-sided integral diverges logarithmically even when $w_0$ is an endpoint of the arc. By monotone convergence, $\lim_{t\uparrow 1}\frac{\mathrm{d}}{\mathrm{d}t} H_\gamma(t p) = -\infty$, so $p$ cannot maximize $H_\gamma$. Consequently, at the unique maximizer $p \in \disk$, $f(s) = \sqrt{1 - (p\cdot n(s))^2}$ is strictly positive and bounded away from zero on the compact path $\gamma$.
+
+It follows that $H_\gamma$ is smooth in a neighborhood of the maximizer $p$, with gradient
+\[
+ \nabla H_\gamma(p) = M - U(p), \qquad
+ U(p) = \int_\gamma \frac{b\,n}{f}\dd s.
+\]
+At an interior maximizer ($\norm{p} < 1$), first-order optimality gives $M = U(p)$; set $\lambda = 0$. At a boundary maximizer ($\norm{p} = 1$), vanishing of the tangential derivative and nonpositivity of the inward radial derivative give $M - U(p) = \lambda p$ for some $\lambda \ge 0$. In either case, because $f \ge f_{\min} > 0$, the time reparameterization $t(s) = \int_0^s f(\xi)^{-1}\dd \xi$ in~\eqref{eq:lift} is strictly increasing and bi-Lipschitz, so its inverse $s(t)$ is well defined. Along the lifted motion~\eqref{eq:lift}, $\dot r = f e$ and $\dot m = b n$, giving center velocities
+\[
+ \dot A = b n + f e, \qquad \dot B = b n - f e, \qquad
+ \norm{\dot A} = \norm{\dot B} = \sqrt{b^2 + f^2} = 1.
+\]
+The velocities are continuous across the tangent--arc joins. Appending the common translation $\lambda p$ at unit speed (when $\lambda > 0$) preserves $\norm{r(t)} = \norm{r_1} \ge 1$ and $\norm{\dot A} = \norm{\dot B} = \norm{p} = 1$ (with at most one corner at the join), recovers the exact net midpoint displacement $U(p) + \lambda p = M$, and has total duration
+\[
+ \int_\gamma \frac{1}{f}\dd s + \lambda
+ = \int_\gamma \left(f + \frac{b^2}{f}\right)\dd s + \lambda
+ = \int_\gamma f\dd s + p\cdot U(p) + \lambda\norm{p}^2
+ = p\cdot M + \int_\gamma f\dd s
+ = H_\gamma(p).
+\]
+Thus $\max_{p\in\disk} H_{\gamma_{\eta,k}}(p)$ is the exact minimum makespan in the winding class $(\eta,k)$.
+
+To exclude extra windings ($k \ge 1$), observe that increasing $k$ by $1$ adds to $H_\gamma(p)$ an integral of $f_p(e)$ over a full $2\pi$ period of the unit circle. For $p = 0$ this period equals $2\pi > 4$. For $p \ne 0$, letting $\hat p = p/\norm{p}$, we have $f_p(e) = \sqrt{1 - \norm{p}^2(1 - (\hat p\cdot e)^2)} \ge \abs{\hat p\cdot e}$, whose integral over $[0,2\pi]$ equals $4$. Hence $H_{\gamma_{\eta,k}}(p) \ge H_{\gamma_{\eta,0}}(p) + 4k$ for every $p \in \disk$, and taking maxima gives
+\[
+ \max_{p\in\disk} H_{\gamma_{\eta,k}}(p) \ge \max_{p\in\disk} H_{\gamma_{\eta,0}}(p) + 4k > \max_{p\in\disk} H_{\gamma_{\eta,0}}(p)
+\]
+for all $k \ge 1$. Therefore $\Topt = \min_{\eta=\pm 1}\max_{p\in\disk} H_{\gamma_{\eta,0}}(p)$.
+
+Finally, suppose the maximizer $p$ of $H_{\gamma_{\eta,0}}$ satisfies $\norm{p} = 1$. Since $f = \abs{p\cdot e} > 0$ everywhere on the connected path $\gamma_{\eta,0}$, the inner product $p\cdot e$ has a constant sign $\sigma \in \{+1,-1\}$, so $f = \sigma p\cdot e$ and $p = b n + \sigma f e$. Along the lifted motion (and during any appended translation along $p$), the center $m + \sigma r$ has constant velocity $p$ of norm $1$, so its net displacement has length equal to the total duration; hence the class optimum equals $\norm{D_\sigma} \le d$, and therefore equals $d$. Contrapositively, whenever $\Topt > d$, every minimizing orientation class has an interior maximizer $\norm{p} < 1$. For such a maximizer, equality in Lemma~\ref{lem:calibration} forces $r$ to traverse $\gamma_{\eta,0}$ monotonically, equality in Lemma~\ref{lem:support} fixes $\mathrm{d}m/\mathrm{d}s = b n / f$ and forbids pauses on sets of positive measure since $F(\dot m, \dot r) = 1$ a.e.\ forces $\mathrm{d}s/\mathrm{d}t = f$. This uniquely determines $(A(t), B(t))$ on $[0,\Topt]$ within each minimizing orientation class.
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{fig3_general_configurations.pdf}
+\caption{The two dual regimes of Theorem~\ref{th:main} on general obstructed configurations. (a)~Interior maximizer ($\norm{p} \approx 0.921 < 1$, $\Topt \approx 3.9333 > d \approx 3.9294$): both discs curve around one another along the unique optimal lift ($A_0=(-2.6,-0.4)$, $B_0=(0.4,0.2)$, $A_1=(1.2,0.6)$, $B_1=(-1.6,-0.8)$). (b)~Boundary maximizer ($\norm{p}=1$, $\Topt = d = 3\sqrt{2} \approx 4.2426$, $\lambda \approx 2.480$): disc $A$ moves straight at unit speed while disc $B$ detours around it and joins the common translation $\lambda p$ ($A_0=(1,0)$, $B_0=(-1,0)$, $A_1=(-2,3)$, $B_1=(-2,1)$).}
+\label{fig:regimes}
+\end{figure}
+
+\begin{corollary}[Straight-line criterion]\label{cor:straight}
+In an obstructed configuration, $\Topt = d$ if and only if for some orientation $\eta \in \{+1,-1\}$ and some sign $\sigma \in \{+1,-1\}$ with $\norm{D_\sigma} = d$, the unit vector $p = D_\sigma/d$ satisfies
+\[
+ \sigma p\cdot e > 0 \quad \text{everywhere on } \gamma_{\eta,0}, \qquad
+ T_0 := \int_{\gamma_{\eta,0}} \frac{1}{\sigma p\cdot e}\dd s \le d.
+\]
+\end{corollary}
+\begin{proof}
+For sufficiency, if $\sigma p\cdot e > 0$ everywhere on $\gamma = \gamma_{\eta,0}$ and $T_0 \le d$, then $f = \sigma p\cdot e$ and $b n / f = (p - \sigma f e)/f = p/f - \sigma e$, so integrating over $\gamma$ yields $U(p) = p T_0 - \sigma V$ and $M - U(p) = (M + \sigma V) - p T_0 = (d - T_0)p$ with $\lambda = d - T_0 \ge 0$. Lifting~\eqref{eq:lift} and appending the unit-speed translation $(d-T_0)p$ produces a feasible motion of duration $T_0 + (d-T_0) = d$.
+
+For necessity, suppose $\Topt = d$ (note $d > 0$ since any obstructed configuration has $r_0 \ne r_1$). Equality in the triangle inequality forces any center whose displacement has length $d$ to move along a straight line at unit speed. On the other hand, along the circular arc of $\gamma_{\eta,0}$, differentiating the unit-speed velocities $\dot A = b n + f e$ and $\dot B = b n - f e$ with respect to physical time $t$ (using $b' = p\cdot e$, $f' = -b b'/f$, and $\mathrm{d}s/\mathrm{d}t = f$) gives the signed curvatures
+\begin{equation}\label{eq:curve}
+ \kappa_A = \eta(f - p\cdot e), \qquad
+ \kappa_B = \eta(f + p\cdot e), \qquad
+ \kappa_A \kappa_B = 1 - \norm{p}^2.
+\end{equation}
+If the maximizer $p$ lay in the interior ($\norm{p} < 1$), then $\kappa_A \kappa_B = 1 - \norm{p}^2 > 0$, so neither center could move along a straight line on the nonempty circular arc. Hence the maximizer in a minimizing class must lie on $\partial\disk$, and the boundary analysis in the proof of Theorem~\ref{th:main} yields the stated conditions.
+\end{proof}
+
+\paragraph{Complete characterization of optimizers when $T = d > 0$.}
+When $\Topt = d > 0$ (whether visible or obstructed), the full set of optimal motions can be described without fixing a reference path. Fix $\sigma \in \{+1,-1\}$ with $\norm{D_\sigma} = d$ and let $p = D_\sigma/d$. The center $m + \sigma r$ is forced to move along a straight line at constant velocity $p$. Choose \emph{any} absolutely continuous curve $r : [0,d] \to \R^2\setminus\mathbb{D}$ from $r_0$ to $r_1$ satisfying
+\[
+ \sigma p\cdot \dot r \ge \norm{\dot r}^2 \qquad \text{a.e.\ on } [0,d].
+\]
+Since the velocity of the other center is $p - 2\sigma \dot r$, we have $\norm{p - 2\sigma \dot r}^2 = 1 - 4(\sigma p\cdot\dot r - \norm{\dot r}^2) \le 1$, so this inequality is both necessary and sufficient for admissibility under the relaxed speed constraint. Under the WAFR stationary-or-unit-speed model ($\norm{\dot A}, \norm{\dot B} \in \{0,1\}$ a.e.), the remaining center has speed $1$ precisely where $\sigma p\cdot \dot r = \norm{\dot r}^2$ and speed $0$ precisely where $\dot r = \sigma p/2$, so admissibility holds if and only if the union of these two sets has full measure in $[0,d]$. Theorem~\ref{th:main} (Figure~\ref{fig:regimes}b) and the visible-case construction provide explicit canonical representatives.
+
+\section{The Pass-Around Instance}\label{sec:example}
+
+Consider the benchmark instance of Demaine et al.~\cite[Sec.~5.4, Fig.~19]{demaine2019}:
+\[
+ A_0 = (-2,0), \qquad A_1 = (2,0), \qquad B_0 = B_1 = (0,0).
+\]
+Here $r_0 = (-1,0)$, $r_1 = (1,0)$, and $M = (2,0)$. Both endpoints lie on the unit circle, so $\alpha_0 = \alpha_1 = 0$ and $\ell_0 = \ell_1 = 0$; the two reference paths $\gamma_{\pm,0}$ are the lower and upper unit semicircles. By rotational symmetry, the integral $\int_{\gamma_{\pm,0}} f_p(e)\dd s$ depends only on $\norm{p}$, and since $M = (2,0)$, the unique maximizer has the form $p = (h, 0)$ with $h \in (0,1)$. Adopting the standard modulus convention for complete elliptic integrals,
+\[
+ K(h) = \int_0^{\pi/2}\frac{\dd w}{\sqrt{1 - h^2\sin^2 w}}, \qquad
+ E(h) = \int_0^{\pi/2}\sqrt{1 - h^2\sin^2 w}\dd w,
+\]
+the dual objective reduces to $H_{\gamma_{\pm,0}}(h,0) = 2h + 2E(h)$. Differentiating with respect to $h$ gives
+\[
+ \frac{\mathrm{d}}{\mathrm{d}h}\big(2h + 2E(h)\big)
+ = 2 - \frac{2}{h}\big(K(h) - E(h)\big) = 0
+ \iff K(h) - E(h) = h.
+\]
+The derivative is positive near $h = 0$ and tends to $-\infty$ as $h \uparrow 1$, so there is a unique root $h \in (0,1)$, and the optimal makespan simplifies to
+\[
+ \Topt = 2h + 2E(h) = 2K(h).
+\]
+The accompanying exact rational certificate establishes the 23-digit enclosures
+\begin{equation}\label{eq:enclosures}
+ \begin{gathered}
+ 0.8378588526734805726070940 < h < 0.8378588526734805726070941, \\
+ 4.15666544605778375129240 < \Topt < 4.15666544605778375129241.
+ \end{gathered}
+\end{equation}
+Table~\ref{tab:pass_around} summarizes the key analytical and numerical invariants of this instance.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Key analytical and numerical quantities for the pass-around instance $A_0=(-2,0)\to A_1=(2,0)$, $B_0=B_1=(0,0)$. Full 23-digit certified enclosures for $h$ and $\Topt$ are given in~\eqref{eq:enclosures}.}
+\label{tab:pass_around}
+\begin{tabularx}{\linewidth}{l l X}
+\toprule
+Quantity & Exact expression & Certified value / bound \\
+\midrule
+Dual modulus $h$ & Root of $K(h)-E(h)=h$ & $0.8378588526734805726070940\ldots$ \\
+Optimal makespan $\Topt$ & $2K(h) = 2h + 2E(h)$ & $4.15666544605778375129240\ldots$ \\
+Apex ordinate $y_A(\Topt/2)$ & $1 + (\sqrt{1-h^2}-1)/h$ & $\approx 0.4580076750$ \\
+Apex ordinate $y_B(\Topt/2)$ & $-1 + (\sqrt{1-h^2}-1)/h$ & $\approx -1.5419923250$ \\
+Curvature product $\kappa_A\kappa_B$ & $1 - h^2$ (constant) & $\approx 0.2979925429$ \\
+Circular arc ($a=0.493$) & $2(4+a^2)\arctan(a/2)/a$ & $> 4.16011318317$ (excess $> 0.0034477$) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Curvatures and noncircularity.}
+On the upper semicircle $n(w) = (-\cos w, \sin w)$ for $0 \le w \le \pi$ (which has $\eta = -1$), we have $b = -h\cos w$, $f = \sqrt{1 - h^2\cos^2 w}$, and $p\cdot e = h\sin w$. By~\eqref{eq:curve}, the signed curvatures of the two center curves in physical time are
+\[
+ \kappa_A(w) = -\big(\sqrt{1-h^2\cos^2 w} - h\sin w\big), \qquad
+ \kappa_B(w) = -\big(\sqrt{1-h^2\cos^2 w} + h\sin w\big).
+\]
+Both are nonconstant real-analytic functions of $w$: at the endpoints $w \in \{0,\pi\}$, $\kappa_A = \kappa_B = -\sqrt{1-h^2} \approx -0.54589$, whereas at the midpoint $w = \pi/2$, $\kappa_A = -(1-h) \approx -0.16214$ and $\kappa_B = -(1+h) \approx -1.83786$ (Figure~\ref{fig:pass_around}b). Consequently, neither optimal trajectory contains any nontrivial circular subarc. Integrating $\mathrm{d}m_y/\mathrm{d}w = -h\cos w \sin w / \sqrt{1-h^2\cos^2 w}$ from $0$ to $\pi/2$ yields the midpoint apex ordinate $m_y(\Topt/2) = (\sqrt{1-h^2}-1)/h$, so the apex of $A$ has ordinate
+\[
+ y_A(\Topt/2) = 1 + \frac{\sqrt{1-h^2}-1}{h} \approx 0.45801.
+\]
+By Theorem~\ref{th:main}, the reflection across the $x$-axis is the only other optimal motion.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{fig2_pass_around_trajectories.pdf}
+\caption{The pass-around instance of Demaine et al.~\cite{demaine2019}. (a)~Optimal unit-speed trajectories $A(t)$ and $B(t)$ with disc positions at $t=0$ and $t=\Topt/2$, contrasted with the circular-arc route through $(0,0.493)$. (b)~Nonconstant real-analytic signed curvatures $\kappa_A(w)$ and $\kappa_B(w)$ along the relative semicircle, satisfying $\kappa_A\kappa_B = 1 - h^2$.}
+\label{fig:pass_around}
+\end{figure}
+
+For comparison, a circular arc connecting $(-2,0)$ to $(2,0)$ through $(0,a)$ ($0 < a < 2$) has length $L(a) = 2(4+a^2)\arctan(a/2)/a$. Setting $x = a/2 \in (0,1)$ and using $x > (1-x^2)\arctan x$ shows that $L(a)$ is strictly increasing in $a$. Already at $a = 0.493$, $L(0.493) > 4.160113 > \Topt$ by more than $0.003447$, confirming noncircularity independently of the rounding precision of the benchmark height in~\cite{demaine2019}. As noted in the WAFR 2026 summary~\cite{wafr2026}, the noncircularity of the optimum in this specific instance was previously observed by Jack Stade (personal communication).
+
+\paragraph{Exact rational enclosure.}
+To certify the 23-digit enclosures in Table~\ref{tab:pass_around} without floating-point rounding error, we use the binomial series with $a_j = \binom{2j}{j}/4^j$:
+\[
+ K(h) = \frac{\pi}{2}\sum_{j=0}^{\infty} a_j^2 h^{2j}, \qquad
+ K(h) - E(h) = \frac{\pi}{2}\sum_{j=1}^{\infty} \frac{2j}{2j-1} a_j^2 h^{2j},
+\]
+which follow by integrating the binomial expansion of $(1-h^2\sin^2 w)^{\pm 1/2}$ termwise via $\int_0^{\pi/2}\sin^{2j} w\dd w = (\pi/2)a_j$. Since $a_j \le 1$ and $\frac{2j}{2j-1} \le 2$ for $j \ge 1$, the tails after index $N$ inside the sums are bounded above by $h^{2N+2}/(1-h^2)$ and $2h^{2N+2}/(1-h^2)$, respectively. Combining these exact rational bounds with alternating-series bounds for $\pi$ (via Machin's identity, and independently cross-checked via Takano's four-term arctangent identity) rigorously certifies both 23-digit enclosures in Table~\ref{tab:pass_around}.
+
+\section{Effective Evaluation, Residual Certificate, and Finite-Precision Complexity}\label{sec:num}
+
+For \emph{any} interior dual vector $\norm{p} < 1$, lifting $\gamma_{\eta,0}$ via~\eqref{eq:lift} and appending a unit-speed common translation of both discs by the residual $W = M - U(p) = \nabla H_\gamma(p)$ yields a feasible unit-speed motion, regardless of whether $p$ is optimal. Its duration is $P_\gamma(p) = \int_\gamma f^{-1}\dd s + \norm{W}$, and using $1/f = f + b^2/f$ gives the exact duality-gap identity
+\begin{equation}\label{eq:gap}
+ 0 \le P_\gamma(p) - H_\gamma(p) = \norm{W} - p\cdot W, \qquad W = \nabla H_\gamma(p).
+\end{equation}
+The same identity holds for any nonsingular boundary point. Across the two orientations $\eta \in \{+1,-1\}$, the smaller lower bound $\min_\eta H_{\gamma_{\eta,0}}(p_\eta)$ and the smaller feasible duration $\min_\eta P_{\gamma_{\eta,0}}(p_\eta)$ (possibly attained at opposite orientations) rigorously bracket $\Topt$. In particular, maximizing $H_\gamma$ over the shrunken disc $\norm{p} \le R < 1$ yields either $W = 0$ (interior) or $W$ outward radial (boundary) with $\norm{W} \le \norm{M}$ because $p\cdot U(p) \ge 0$; thus the gap~\eqref{eq:gap} is at most $(1-R)\norm{M}$ even when the unrestricted maximizer lies on $\partial\disk$.
+
+\begin{theorem}[Finite-precision bit complexity]\label{th:bits}
+Given rational endpoint coordinates of total bit length $B$ and an accuracy parameter $\varepsilon = 2^{-j}$ ($j \ge 1$), there is an algorithm running in time polynomial in $B + j$ that encloses $\Topt$ in a rational interval of width at most $\varepsilon$ and outputs a feasible unit-speed motion whose duration lies in that interval, specified by finitely many analytic integrals, their strictly increasing physical-time parameters, and a final common translation. This guarantee does not require deciding equality between transcendental expressions.
+\end{theorem}
+
+\begin{proof}
+Visibility and all zero-length degeneracies are decided exactly by comparisons of squared rational lengths. In the visible case, $\Topt = \sqrt{\max_\sigma \norm{D_\sigma}^2}$ is enclosed within $\varepsilon$ by rational bisection in $O(B+j)$ steps, and the visible-case velocities and switching time are algebraic expressions of bounded degree.
+
+In the obstructed case, the algorithm outputs a chosen orientation $\eta \in \{+1,-1\}$ and an algebraic query point $p$ with $\norm{p} \le R < 1$ used in~\eqref{eq:lift}, together with the residual translation $W = M - U(p)$. Appending the segment $z \mapsto z W$ ($z \in [0,1]$) to $m$ and $z\norm{W}$ to $t$ collapses to a single instant if $W = 0$, avoiding any zero-test on $W$ and avoiding integration at rounded endpoints. Every nonconstant piece has strictly increasing physical time.
+
+Let $S \ge 1$ be an integer of $O(B+1)$ bits bounding $\norm{M}$ and both reference lengths $\mathrm{len}(\gamma_{\pm,0})$ (using coordinate sums and $2\pi < 7$). Set
+\[
+ \delta = \frac{\varepsilon}{32 S}, \qquad
+ R = 1 - \delta, \qquad
+ \mu = \frac{\varepsilon}{32}, \qquad
+ \Phi(p) = H_\gamma(p) - \frac{\mu}{2}\norm{p}^2.
+\]
+On $\norm{p} \le R$, we have $f \ge \sqrt{\delta}$, so $\norm{\nabla H_\gamma}$ and $\norm{\nabla\Phi}$ are bounded by $G = 3S/\delta$, and the operator norm of $\Hess H_\gamma = -\int_\gamma (n n^{\mathsf{T}}/f^3)\dd s$ is bounded by $C = S/\delta^2$. Hence the gap $\norm{W} - p\cdot W$ in~\eqref{eq:gap} is $(G + 2C)$-Lipschitz on $\norm{p} \le R$. At the unique maximizer $p_0$ of $\Phi$ on $\norm{p} \le R$, we have $W = \mu p_0$ if $\norm{p_0} < R$, and $W$ outward radial with $\norm{W} \le \norm{M}$ if $\norm{p_0} = R$. In both cases the gap~\eqref{eq:gap} at $p_0$ is at most $\varepsilon/32$. Setting
+\[
+ \tau = \frac{\mu}{2}\left(\frac{\varepsilon}{32(G+2C)}\right)^2,
+\]
+any point $p$ with $\norm{p} \le R$ and $\Phi(p_0) - \Phi(p) \le \tau$ satisfies $\norm{p - p_0} \le \sqrt{2\tau/\mu}$ by $\mu$-strong concavity of $\Phi$, and hence has duality gap at most $\varepsilon/16$. Every parameter $\delta, \mu, G, C, \tau$ has $O(B+j)$ bits up to constant factors.
+
+To locate such a $p$, we use nested interval trisection. For fixed $x \in [-R, R]$, the inner function $z \mapsto \Phi(x, z\sqrt{R^2-x^2})$ on $[-1,1]$ is concave and $G$-Lipschitz. Its maximum $\psi(x)$ is concave on $[-R,R]$ by concavity of $\Phi$ and convexity of the disc, with modulus of continuity at most $G(a + \sqrt{2a})$ for a step of size $a$ (obtained by holding $z$ fixed across two vertical chords). For any concave function queried at the two trisection points with additive error at most $w$, discarding the outer third adjacent to the smaller reported value loses at most $2w$ in the maximum (by extrapolating the secant through the trisection points). After $N$ steps, the midpoint error is at most $2Nw$ plus the modulus of continuity at $2(2/3)^N$. For a target loss $t$, choosing $N$ so that the modulus term is at most $t/4$ and $w = t/(8(N+1))$ ensures total error below $t$. Taking $t = \tau/2$ in the outer trisection and the required outer oracle accuracy as the inner target gives nesting depths $O(B+j)$ for both levels; all trisection coordinates are rational, so every queried $p$ has algebraic coordinates of bounded degree and polynomial bit size.
+
+It remains to verify the bit cost of evaluating $H_\gamma(p)$ (and hence $\Phi(p)$). The two tangent arms require only algebraic operations. On the circular arc, rotating the angular coordinate puts the integrand in the form
+\[
+ g(t) = \sqrt{1 - \norm{p}^2 + \norm{p}^2\sin^2 t}.
+\]
+If $p = 0$, the integral is simply the arc angle. Otherwise, the angular endpoints are expressed via algebraic operations, $\pi$, and arctangents (e.g., $\alpha_i = \arctan\ell_i$), with quadrants resolved by exact sign tests on bounded-degree algebraic numbers; square roots, arctangents (via half-angle reduction and alternating series), and sines are all evaluable in polynomial time.
+
+For any real $x$, write $g_0 = g(x) \ge \max\{\sqrt{\delta}, \abs{\sin x}\}$. On the complex disc $\abs{z-x} \le g_0/16$, one has $\abs{\sin z - \sin x} \le 3\abs{z-x}$, so the radicand varies by at most $(6/16 + 9/256)g_0^2 < g_0^2/2$, yielding an analytic square root of modulus at most $2$. Partition the bounded angular range around each nearest multiple of $\pi$ into dyadic distance bands $[2^{-k-1}, 2^{-k}]$ ($k = 0, \dots, K-1$), a central band $[0, 2^{-K}]$, and $[1, \pi/2]$ on each side, where $2^{-K} \le \sqrt{\delta} < 2^{1-K}$. Subdivide each band into $256$ equal subintervals and clip to the integration interval using $\min$ and $\max$ (retaining zero-length panels). By $\abs{\sin x} \ge 2\,\mathrm{dist}(x, \pi\Z)/\pi$, every panel has length at most $g(x)/32$ at every real $x$ in the panel.
+
+Integrating the degree-$m$ interpolating polynomial through $m+1$ equispaced nodes on each panel yields a pointwise remainder of at most $2\cdot 2^{-(m+1)}$ by Cauchy's derivative bound, so the summed error over the arc scales only by the total arc length. Using normalized nodes $i/m \in [0,1]$ scaled by panel length, each Lagrange basis polynomial is a product of $m$ linear factors with coefficients of $O(\log(m+1))$ bits, and its integrated weight has polynomial bit size and magnitude at most $m^m$ ($m \ge 1$). Thus choosing $m$ linear in the target bit precision plus a constant, with $O(m\log(m+1) + B + j)$ guard bits, suffices. To account for rounding the transcendental angular endpoints within $\zeta$, note that $0 \le g \le 1$ and $g$ is $1$-Lipschitz (being the Euclidean norm of $(\sqrt{1-\norm{p}^2}, \norm{p}\sin t)$). Each of the $K_{\mathrm{p}} = O(B+j)$ clipped panel endpoints moves by at most $\zeta$ (as the band endpoints are affine in $\pi$ with bounded coefficients and clamped by $\min$/$\max$), so each panel length changes by at most $2\zeta$ and each normalized node moves by at most $\zeta$. Because all rounded panel lengths are at most $7$, the summed quadrature changes by at most $9 K_{\mathrm{p}}(m+1)m^m \zeta$, which fits within the stated guard-bit budget while the interpolation remainder is estimated on the exact panels. Evaluating $g$ loses at most $O(B+j)$ bits since the radicand is at least $\delta$. Thus all oracle calls run in time polynomial in $B+j$.
+
+Finally, approximate $H_{\gamma_{\eta,0}}(p_\eta)$ within $\varepsilon/16$ for each $\eta \in \{+1,-1\}$, and select the smaller reported value $v$ along with its corresponding lifted-and-translated plan. Then $\Topt \ge v - \varepsilon/16$, while the selected plan has duration at most $v + \varepsilon/8$, enclosing $\Topt$ in an interval of width $3\varepsilon/16 < \varepsilon$.
+\end{proof}
+
+We emphasize two structural features of Theorem~\ref{th:bits}. First, the output motion is represented analytically by quadrature rather than as a finite polygonal chain of rounded waypoints; this distinction is essential because any polygonal chord approximating a contact arc would violate the separation constraint $\norm{r} \ge 1$. Second, no continuous single-valued selector of an exact optimal motion exists on the space of all feasible configurations: taking $M = 0$ and antipodal endpoints $r_0 = -r_1$ on the unit circle, arbitrarily small perturbations to either side select unique shorter arcs on opposite sides of the disc, whose half-time configurations do not converge to a common limit.
+
+\section{Formal Verification and Reproducibility}\label{sec:lean}
+
+The core mathematical results of this paper---the coordinate reduction, visible-case construction, reference-path geometry, Lemma~\ref{lem:support}, Lemma~\ref{lem:calibration}, strict concavity and boundary singularity exclusion, optimal unit-speed lift~\eqref{eq:lift}, curvature formulas~\eqref{eq:curve}, residual identity~\eqref{eq:gap}, Theorem~\ref{th:main}, Corollary~\ref{cor:straight}, and the complete $T = d > 0$ optimizer characterization---have been formally verified end-to-end in Lean~4.36.0 against Mathlib (commit \texttt{fc4f59e577feb1a4956671bc04ac18aaaf8cd842}).
+
+The formalization comprises 12 Lean source files totaling 9,250 lines of code (10 mathematical modules, a root entry module, and an axiom-audit module) and compiles cleanly across 5,758 Lake build jobs with zero errors. Independent clean-room recompilation from the locked source archive completes in approximately 5 minutes 36 seconds. Axiom audits of 39 named core theorems and an exhaustive closure audit over all 612 project declarations in the Lean environment confirm that every proved theorem depends exclusively on the three standard Lean~4 / Mathlib axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), with zero \texttt{sorry}, \texttt{admit}, custom axioms, or unverified compiler reductions.
+
+Two peripheral parts of the paper lie outside the scope of the Lean~4 formalization and are verified by separate exact-arithmetic and analytical means:
+\begin{enumerate}
+\item Theorem~\ref{th:bits} (the finite-precision bit-complexity algorithm in Section~\ref{sec:num}), whose analytical proof is given in full above (note that the residual gap identity~\eqref{eq:gap} supporting it is formalized in Lean~4);
+\item the 23-digit rational enclosures for the pass-around instance in Section~\ref{sec:example}, which are certified independently by two exact rational-arithmetic Python scripts (using Machin's and Takano's arctangent identities with explicit binomial tail bounds) and cross-checked at 80-digit arithmetic--geometric-mean precision.
+\end{enumerate}
+The complete Lean~4 source archive, dependency lockfiles, theorem-to-declaration correspondence table, exact rational certificate scripts, and numerical trajectory demonstrations are provided in the accompanying reproducibility package. Note that the floating-point solver in the reproducibility package is a numerical demonstration for visualizing and testing general configurations, not a certified implementation of Theorem~\ref{th:bits}.
+
+\section{Scope, Limitations, and Open Problems}\label{sec:open}
+
+The results established in this paper apply strictly to two labelled translating open unit discs in the obstacle-free Euclidean plane under a first-order velocity bound ($\norm{\dot A}, \norm{\dot B} \le 1$ or $\{0,1\}$ a.e.), with boundary contact and instantaneous direction changes permitted. They do not extend automatically to environments with obstacles, three or more discs, or kinodynamic models with bounded acceleration or bounded curvature.
+
+Several natural open problems remain:
+\begin{enumerate}
+\item \emph{Other objectives for two discs in the empty plane:} Problem \textsc{2DiscsNoObstacles} of Abrahamsen and Halperin~\cite{ah2026} also asks to characterize optimal motions under the \emph{MinMax} (minimum maximum path length, where speeds are decoupled from time) and \emph{FlowTime} (sum of arrival times) objectives. While the makespan equals MinMax when both discs can be reparameterized to move at unit speed without collision, FlowTime breaks time-reversal symmetry and remains open.
+\item \emph{Three or more unit discs:} Extending the midpoint/relative calibration method to $k \ge 3$ translating unit discs in the empty plane encounters multi-body contact graphs and higher-dimensional configuration obstacles, where the relative homotopy class no longer determines a unique simultaneous shortest path across dual norms.
+\item \emph{Polygonal obstacles:} Determining the computational complexity of minimum-makespan (and MinSum) motion planning for two unit discs amidst polygonal obstacles remains a central open question in geometric robotics~\cite{ah2026,agarwal2025}.
+\item \emph{Kinodynamic constraints:} Characterizing time-optimal coordination of two unit discs subject to bounded curvature (Dubins-type) or bounded acceleration constraints remains open even in the obstacle-free plane.
+\end{enumerate}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

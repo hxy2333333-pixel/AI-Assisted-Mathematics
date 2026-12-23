@@ -1,0 +1,13 @@
+*.aux
+*.out
+*.toc
+*.bbl
+*.blg
+*.synctex.gz
+.lake/
+__pycache__/
+*.pyc
+n37_rerun_*/
+.DS_Store
+.env
+.env.*

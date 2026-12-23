@@ -1,0 +1,3 @@
+Transitive axiom audit passed: 248 declarations.
+Allowed dependency union: Classical.choice, Quot.sound, propext.
+Forbidden-placeholder scan passed: 26 Lean files.

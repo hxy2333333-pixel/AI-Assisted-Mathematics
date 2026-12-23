@@ -1,0 +1,102 @@
+{
+  "part1_exact_pass_around": {
+    "h_mp_35": "0.83785885267348057260709407978200448",
+    "Topt_mp_35": "4.1566654460577837512924090405676156",
+    "yA_top_15": "0.458007675013454",
+    "exact_rational_h_interval": [
+      "8378588526734805726070940797/10000000000000000000000000000",
+      "4189294263367402863035470399/5000000000000000000000000000"
+    ],
+    "exact_rational_T_verified_23_digits": "4.15666544605778375129240 < Topt < 4.15666544605778375129241",
+    "circular_arc_a0493_excess_lower_bound": 0.0034477371159230517,
+    "status": "PASS"
+  },
+  "part2_direct_4D_collocation": [
+    {
+      "case": "pass_around",
+      "T_thm1": 4.156665446057783,
+      "T_direct_4D": 4.1585293198955755,
+      "diff": 0.001863873837792518,
+      "min_sep": 1.9996868784863027,
+      "counterexample_found": false
+    },
+    {
+      "case": "diametric_exchange",
+      "T_thm1": 3.141592653589793,
+      "T_direct_4D": 3.1443082578935986,
+      "diff": 0.0027156043038054634,
+      "min_sep": 1.9993964742210777,
+      "counterexample_found": false
+    },
+    {
+      "case": "extreme_asymmetric",
+      "T_thm1": 6.571796428169259,
+      "T_direct_4D": 6.57738834556372,
+      "diff": 0.005591917394460744,
+      "min_sep": 1.9999906226408966,
+      "counterexample_found": false
+    },
+    {
+      "case": "single_zero_arm",
+      "T_thm1": 3.407862329793491,
+      "T_direct_4D": 3.4097538644412086,
+      "diff": 0.0018915346477177408,
+      "min_sep": 1.9991849439220553,
+      "counterexample_found": false
+    },
+    {
+      "case": "boundary_opt_A",
+      "T_thm1": 4.242640687119285,
+      "T_direct_4D": 4.242640687125305,
+      "diff": 6.020073328727449e-12,
+      "min_sep": 2.0,
+      "counterexample_found": false
+    },
+    {
+      "case": "near_visible",
+      "T_thm1": 4.001255059051323,
+      "T_direct_4D": 4.00124980484617,
+      "diff": -5.254205153626401e-06,
+      "min_sep": 1.9999999999999627,
+      "counterexample_found": false
+    },
+    {
+      "case": "large_M_obstructed",
+      "T_thm1": 5.393031830488759,
+      "T_direct_4D": 5.394109086295735,
+      "diff": 0.0010772558069760407,
+      "min_sep": 1.9995045040230415,
+      "counterexample_found": false
+    },
+    {
+      "case": "asymmetric_arms_negM",
+      "T_thm1": 4.589117562233506,
+      "T_direct_4D": 4.589117562236616,
+      "diff": 3.1104008257898386e-12,
+      "min_sep": 2.000000000000271,
+      "counterexample_found": false
+    }
+  ],
+  "part3_lemma2_adversarial": {
+    "trials": 2000,
+    "min_margin": 1.1064410304685044,
+    "status": "PASS"
+  },
+  "part4_physical_ode_suite": {
+    "total_cases": 60,
+    "breakdown": {
+      "visible_zero": 1,
+      "visible_common_trans": 1,
+      "visible_general": 26,
+      "obstructed_int": 10,
+      "obstructed_bdry": 22
+    },
+    "max_end_err": 1.9860273225978185e-15,
+    "max_spd_err": 4.440892098500626e-16,
+    "max_gap": 9.824407953828995e-11,
+    "max_curv_err": 4.439238325659593e-16,
+    "min_sep_all": 1.9999999999999996,
+    "status": "PASS"
+  },
+  "elapsed_seconds": 15.714
+}

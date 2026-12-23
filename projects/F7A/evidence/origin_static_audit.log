@@ -1,0 +1,13 @@
+F7A.lean                          lines=   10  decls=   0
+F7A/Audit.lean                    lines=   66  decls=   0
+F7A/Basic.lean                    lines=  256  decls=  35
+F7A/Calibration.lean              lines= 2664  decls=  54
+F7A/ConcaveOpt.lean               lines=  956  decls=  19
+F7A/CorollaryStraight.lean        lines=  956  decls=  14
+F7A/MainTheorem.lean              lines=  981  decls=  22
+F7A/MotionModel.lean              lines=  344  decls=  47
+F7A/OptimalLift.lean              lines= 1358  decls=  63
+F7A/PointwiseSupport.lean         lines=  392  decls=  24
+F7A/ReferencePath.lean            lines=  781  decls=  70
+F7A/VisibleCase.lean              lines=  486  decls=   5
+TOTAL: 12 files, 9250 lines, 353 declarations, 0 violations
